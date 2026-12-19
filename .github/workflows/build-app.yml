@@ -1,0 +1,45 @@
+name: Build app
+on:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: Release tag to upload the downloads to
+        default: app-v1
+permissions:
+  contents: write
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-14
+            asset: Frame-Art-Mac-Apple-chip.dmg
+          - os: macos-15-intel
+            asset: Frame-Art-Mac-Intel.dmg
+          - os: windows-latest
+            asset: Frame-Art-Windows.exe
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt pyinstaller
+      - run: pyinstaller --noconfirm FrameArt.spec
+      - name: Make the disk image
+        if: runner.os == 'macOS'
+        run: |
+          mkdir dmg && cp -R "dist/Frame Art.app" dmg/ && ln -s /Applications dmg/Applications
+          hdiutil create -volname "Frame Art" -srcfolder dmg -ov -format UDZO "${{ matrix.asset }}"
+      - name: Name the Windows file
+        if: runner.os == 'Windows'
+        run: Copy-Item dist/FrameArt.exe "${{ matrix.asset }}"
+      - name: Upload to the release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${{ inputs.release }}"
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "Frame Art app" --notes "Downloads for the Frame Art app." || true
+          gh release upload "$TAG" "${{ matrix.asset }}" --clobber

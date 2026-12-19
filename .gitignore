@@ -2,7 +2,7 @@ __pycache__/
 *.pyc
 build/
 dist/
-*.spec
+!FrameArt.spec
 .DS_Store
 run_dev.sh
 build_assets/icon.iconset/
