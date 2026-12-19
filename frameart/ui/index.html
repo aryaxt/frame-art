@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Frame Art</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="hero" id="hero"><div class="in">
+<h1>Frame Art</h1>
+<p>Public-domain masterpieces in 4K for your Samsung Frame. Pick a painting, choose a matte and send it straight to your TV.</p>
+<div class="tvpill" id="tvpill"><span class="dot"></span><span id="tvtext">Looking for your Frame…</span><button id="tvbtn">Connect</button></div>
+</div><div class="cap" id="heroCap"></div></header>
+
+<div class="tools"><div class="in">
+<input id="q" type="search" placeholder="Search artist or title" aria-label="Search artist or title">
+<div id="chips" style="display:contents"></div>
+<button class="chip" id="mine" aria-pressed="false">★ Picked</button>
+<button class="chip" id="ontv" aria-pressed="false">On my TV</button>
+<span id="cnt"></span>
+</div></div>
+
+<main id="main"><p class="empty">Loading the collection…</p></main>
+
+<section class="tvset" id="tvset">
+<h2>TV settings</h2>
+<div class="set">
+<label>Matte for new pictures<select id="dStyle"></select></label>
+<div class="swl"><span>Matte colour</span><div class="sws" id="dCols"></div></div>
+<label>Slideshow<select id="slide"><option value="0">Off</option><option value="15">Every 15 min</option><option value="60">Every hour</option><option value="180">Every 3 hours</option><option value="720">Every 12 hours</option><option value="1440">Once a day</option></select></label>
+<label class="chk"><input type="checkbox" id="shuf" checked> Shuffle</label>
+<button class="big" id="applySlide">Apply slideshow</button>
+</div>
+<p class="note">Slideshows rotate through the pictures in Art Mode › My Photos. Full-size images download from the internet the first time you send them.</p>
+</section>
+
+<div class="bar"><div class="in">
+<div class="prog" id="prog" hidden><div class="pt" id="ptext"></div><div class="pb"><i id="pbar"></i></div><button id="cancel">Stop</button></div>
+<span class="n" id="nSel">0 picked</span>
+<button id="clearAll">Clear</button>
+<button class="pri" id="addPicked">Add to TV</button>
+</div></div>
+
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Artwork viewer">
+<button class="x" id="lbX" aria-label="Close">✕</button>
+<button class="nav prev" id="lbP" aria-label="Previous">‹</button>
+<button class="nav next" id="lbN" aria-label="Next">›</button>
+<div class="stage"><div class="mat" id="lbMat"><img id="lbImg" alt=""></div></div>
+<div class="meta"><div class="mt"><h3 id="lbT"></h3><p id="lbA"></p></div>
+<div class="ctl"><select id="lbStyle" aria-label="Matte style"></select><select id="lbCol" aria-label="Matte colour"></select>
+<button class="pick" id="lbPick">Pick</button><button class="act" id="lbAdd">Add to TV</button><button class="act" id="lbShow">Show now</button><button class="ghost" id="lbRm">Remove from TV</button></div></div>
+</div>
+
+<div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dT"><div class="box">
+<h2 id="dT">Connect your Frame</h2>
+<div id="dBody"></div>
+<div class="row"><button id="dScan">Search again</button><button id="dClose">Close</button></div>
+<details><summary>Enter the TV's address yourself</summary><p class="note">On the TV: Settings › General › Network › Network Status.</p><div class="row"><input id="dIp" placeholder="192.168.1.50" inputmode="decimal"><button id="dIpGo">Connect</button></div></details>
+</div></div>
+<div class="toast" id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>

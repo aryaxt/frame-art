@@ -1,0 +1,2 @@
+samsungtvws[async,encrypted]>=2.7
+pywebview>=5.0

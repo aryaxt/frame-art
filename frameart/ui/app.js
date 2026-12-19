@@ -1,0 +1,196 @@
+{
+const CATS = ["Famous Masterpieces", "Oil Paintings", "Watercolors", "Abstract & Modern", "Japanese Woodblock"];
+const COLORS = { black: "#222221", neutral: "#898886", antique: "#e0dbd2", warm: "#e7e7df", polar: "#e8e6e7", sand: "#a49171", seafoam: "#5a6865", sage: "#aab08d", burgandy: "#62272e", navy: "#27354a", apricot: "#efbc60", byzantine: "#885689", lavender: "#b6abb1", redorange: "#db6742", skyblue: "#69c0d3", turquoise: "#2e968d" };
+const STYLES = [["none", "No matte"], ["modernthin", "Modern thin"], ["modern", "Modern"], ["modernwide", "Modern wide"], ["flexible", "Flexible"], ["shadowbox", "Shadowbox"]];
+const PAD = { none: 0, modernthin: 3, modern: 6, modernwide: 10, flexible: 6, shadowbox: 6 };
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
+
+// The per-launch key arrives in the URL hash; keep it for reloads in this tab.
+const hk = new URLSearchParams(location.hash.slice(1)).get("k");
+if (hk) { sessionStorage.setItem("k", hk); history.replaceState(null, "", location.pathname); }
+const KEY = sessionStorage.getItem("k") || "";
+
+const store = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
+const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+let picks = new Set(store("picks", []));
+let cfg = Object.assign({ style: "none", color: "warm", slide: "0", shuffle: true, per: {} }, store("cfg", {}));
+let art = [], cat = -1, mine = false, ontv = false, view = [], cur = -1, st = { uploaded: [], job: {} }, onTv = new Set();
+
+const savePicks = () => put("picks", [...picks]);
+const saveCfg = () => put("cfg", cfg);
+const matteOf = id => { const o = cfg.per[id] || {}; const s = o.s || cfg.style; return s === "none" ? "none" : `${s}_${o.c || cfg.color}`; };
+
+async function api(path, body) {
+  const r = await fetch("/api/" + path, { method: body === undefined ? "GET" : "POST", headers: { "X-Key": KEY, "Content-Type": "application/json" }, body: body === undefined ? undefined : JSON.stringify(body) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || `HTTP ${r.status}`);
+  return j;
+}
+function toast(m) { const t = $("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("show"), 2600); }
+
+// ---------- gallery ----------
+$("chips").innerHTML = ['<button class="chip on" data-c="-1">All</button>', ...CATS.map((c, i) => `<button class="chip" data-c="${i}">${esc(c)}</button>`)].join("");
+const styleOpts = STYLES.map(([v, t]) => `<option value="${v}">${t}</option>`).join("");
+$("dStyle").innerHTML = styleOpts;
+$("lbStyle").innerHTML = styleOpts;
+$("lbCol").innerHTML = Object.keys(COLORS).map(c => `<option>${c}</option>`).join("");
+$("dCols").innerHTML = Object.entries(COLORS).map(([c, h]) => `<button class="sw" data-col="${c}" style="--c:${h}" title="${c}" aria-label="${c}"></button>`).join("");
+
+function render() {
+  const words = $("q").value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  view = art.filter(a => (cat < 0 || a.c === cat) && (!mine || picks.has(a.id)) && (!ontv || onTv.has(a.id)) && words.every(w => a.k.includes(w)));
+  const html = CATS.map((name, ci) => {
+    const items = view.filter(a => a.c === ci);
+    if (!items.length) return "";
+    return `<section><h2>${esc(name)} <small>${items.length}</small><button class="sa" data-sa="${ci}">select all</button><button class="sa" data-sn="${ci}">clear</button></h2><div class="grid">${items.map(card).join("")}</div></section>`;
+  }).join("");
+  $("main").innerHTML = html || '<p class="empty">Nothing matches. Try another search or filter.</p>';
+  $("cnt").textContent = `${view.length} shown`;
+  bar();
+}
+const card = a => `<div class="c${picks.has(a.id) ? " on" : ""}" data-id="${a.id}"><button class="im" data-open="${a.id}" aria-label="View ${esc(a.t)}"><img loading="lazy" decoding="async" src="t/${a.id}.jpg" alt="${esc(a.t)} by ${esc(a.a)}"></button><button class="tick" data-tick="${a.id}" aria-label="Pick ${esc(a.t)}" aria-pressed="${picks.has(a.id)}">✓</button>${onTv.has(a.id) ? '<span class="badge">On TV</span>' : ""}<h3>${esc(a.t)}</h3><p>${esc(a.a)}</p></div>`;
+
+function setPick(id, on) {
+  on ? picks.add(id) : picks.delete(id); savePicks(); bar();
+  const el = document.querySelector(`.c[data-id="${id}"]`);
+  if (el) { el.classList.toggle("on", on); el.querySelector(".tick").setAttribute("aria-pressed", on); }
+}
+function bar() {
+  const n = picks.size, fresh = [...picks].filter(id => !onTv.has(id)).length;
+  $("nSel").textContent = `${n} picked`;
+  $("addPicked").textContent = !st.tv ? "Connect TV to add" : fresh ? `Add ${fresh} to TV` : (n ? "All picked are on TV" : "Add to TV");
+  $("addPicked").disabled = !!st.tv && !fresh;
+}
+
+$("main").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.tick) setPick(b.dataset.tick, !picks.has(b.dataset.tick));
+  else if (b.dataset.open) openLb(view.findIndex(a => a.id === b.dataset.open));
+  else if (b.dataset.sa || b.dataset.sn) {
+    const ci = +(b.dataset.sa ?? b.dataset.sn), on = !!b.dataset.sa;
+    view.filter(a => a.c === ci).forEach(a => on ? picks.add(a.id) : picks.delete(a.id)); savePicks(); render();
+  }
+});
+$("chips").addEventListener("click", e => { const b = e.target.closest(".chip"); if (!b) return; cat = +b.dataset.c; document.querySelectorAll("#chips .chip").forEach(x => x.classList.toggle("on", x === b)); render(); });
+$("mine").onclick = () => { mine = !mine; $("mine").classList.toggle("on", mine); render(); };
+$("ontv").onclick = () => { ontv = !ontv; $("ontv").classList.toggle("on", ontv); render(); };
+$("q").addEventListener("input", render);
+$("clearAll").onclick = () => { picks.clear(); savePicks(); render(); };
+
+// ---------- viewer ----------
+function openLb(i) { if (i < 0) return; cur = i; showLb(); $("lb").classList.add("open"); }
+function showLb() {
+  const a = view[cur]; if (!a) return;
+  $("lbImg").src = `t/${a.id}.jpg`; $("lbImg").alt = `${a.t} by ${a.a}`;
+  $("lbT").textContent = a.t; $("lbA").textContent = `${a.a} · ${CATS[a.c]} · ${cur + 1} of ${view.length}`;
+  const p = picks.has(a.id), t = onTv.has(a.id), [s, c] = (matteOf(a.id) + "_").split("_");
+  $("lbPick").classList.toggle("on", p); $("lbPick").textContent = p ? "✓ Picked" : "Pick";
+  $("lbStyle").value = s; $("lbCol").value = c || cfg.color; $("lbCol").disabled = s === "none";
+  $("lbAdd").hidden = t; $("lbShow").hidden = !t; $("lbRm").hidden = !t;
+  $("lbAdd").disabled = !st.tv;
+  paintMat();
+}
+function paintMat() {
+  const a = view[cur]; const m = matteOf(a.id), el = $("lbMat");
+  const [s, c] = m === "none" ? ["none", ""] : m.split("_");
+  el.style.padding = PAD[s] + "vmin"; el.style.setProperty("--mc", c ? COLORS[c] : "transparent");
+  el.classList.toggle("has", s !== "none"); el.classList.toggle("sb", s === "shadowbox");
+}
+const step = d => { cur = (cur + d + view.length) % view.length; showLb(); };
+$("lbP").onclick = () => step(-1); $("lbN").onclick = () => step(1);
+$("lbX").onclick = () => $("lb").classList.remove("open");
+$("lbPick").onclick = () => { const a = view[cur]; setPick(a.id, !picks.has(a.id)); showLb(); };
+async function setLbMatte() {
+  const a = view[cur], s = $("lbStyle").value, c = $("lbCol").value;
+  cfg.per[a.id] = { s, c }; saveCfg(); showLb();
+  if (onTv.has(a.id)) { try { await api("matte", { id: a.id, matte: matteOf(a.id) }); toast("Matte changed on the TV"); } catch (e) { toast(e.message); } }
+}
+$("lbStyle").onchange = setLbMatte; $("lbCol").onchange = setLbMatte;
+$("lbAdd").onclick = () => addToTv([view[cur].id]);
+$("lbShow").onclick = async () => { try { $("lbShow").disabled = true; await api("show", { id: view[cur].id }); toast("Showing on your TV now"); } catch (e) { toast(e.message); } finally { $("lbShow").disabled = false; } };
+$("lbRm").onclick = async () => { try { await api("remove", { ids: [view[cur].id] }); toast("Removed from your TV"); await poll(); showLb(); } catch (e) { toast(e.message); } };
+addEventListener("keydown", e => {
+  if (!$("lb").classList.contains("open")) return;
+  if (e.key === "Escape") $("lb").classList.remove("open");
+  if (e.key === "ArrowLeft") step(-1);
+  if (e.key === "ArrowRight") step(1);
+});
+
+// ---------- TV ----------
+async function addToTv(ids) {
+  if (!st.tv) return openDlg();
+  const items = ids.filter(id => !onTv.has(id)).map(id => ({ id, matte: matteOf(id) }));
+  if (!items.length) return toast("Already on your TV");
+  try { await api("add", { items }); toast(`Sending ${items.length} to your TV…`); poll(); } catch (e) { toast(e.message); }
+}
+$("addPicked").onclick = () => st.tv ? addToTv([...picks]) : openDlg();
+$("cancel").onclick = () => api("cancel", {}).then(() => toast("Stopping after the current picture"));
+
+function paintSet() {
+  $("dStyle").value = cfg.style; $("slide").value = cfg.slide; $("shuf").checked = cfg.shuffle;
+  document.querySelectorAll("#dCols .sw").forEach(b => { b.classList.toggle("on", b.dataset.col === cfg.color); b.disabled = cfg.style === "none"; });
+}
+$("dStyle").onchange = e => { cfg.style = e.target.value; saveCfg(); paintSet(); };
+$("dCols").addEventListener("click", e => { const b = e.target.closest(".sw"); if (!b || b.disabled) return; cfg.color = b.dataset.col; saveCfg(); paintSet(); });
+$("slide").onchange = e => { cfg.slide = e.target.value; saveCfg(); };
+$("shuf").onchange = e => { cfg.shuffle = e.target.checked; saveCfg(); };
+$("applySlide").onclick = async () => { if (!st.tv) return openDlg(); try { await api("slideshow", { minutes: +cfg.slide, shuffle: cfg.shuffle }); toast(+cfg.slide ? "Slideshow set on your TV" : "Slideshow turned off"); } catch (e) { toast(e.message); } };
+paintSet();
+
+function openDlg() { $("dlg").classList.add("open"); paintDlg(); if (!st.tvs?.length && !st.scanning) api("scan", {}).then(poll); }
+$("dClose").onclick = () => $("dlg").classList.remove("open");
+$("dScan").onclick = () => api("scan", {}).then(poll);
+$("tvbtn").onclick = () => st.tv ? (confirmForget()) : openDlg();
+function confirmForget() { openDlg(); }
+$("dIpGo").onclick = () => pair($("dIp").value.trim());
+$("dlg").addEventListener("click", e => { const b = e.target.closest("[data-ip]"); if (b) pair(b.dataset.ip); if (e.target.id === "forget") api("forget", {}).then(poll); });
+async function pair(ip) { if (!/^\d{1,3}(\.\d{1,3}){3}$/.test(ip)) return toast("That doesn't look like an address, e.g. 192.168.1.50"); try { await api("pair", { ip }); poll(); } catch (e) { toast(e.message); } }
+function paintDlg() {
+  let h = "";
+  if (st.pairing === "waiting") h = '<div class="wait"><div class="spin"></div><b>Look at your TV</b><p class="note">Press <b>Allow</b> with the remote when it asks whether FrameArt may connect. You only do this once.</p></div>';
+  else if (st.tv) h = `<p>Connected to <b>${esc(st.tv.name)}</b> <span class="note">${esc(st.tv.model)} · ${esc(st.tv.ip)}</span></p><div class="row"><button id="forget">Use a different TV</button></div>`;
+  else {
+    if (st.pairing && st.pairing !== "ok") h += `<p class="note">${esc(st.pairing)}. Make sure the TV is on and on the same Wi‑Fi, then try again.</p>`;
+    if (st.scanning) h += '<div class="wait"><div class="spin"></div><p class="note">Looking for Frame TVs on your Wi‑Fi…</p></div>';
+    else if (st.tvs?.length) h += st.tvs.map(t => `<div class="tvitem"><div><b>${esc(t.name)}</b><span>${esc(t.model)} · ${esc(t.ip)}</span></div><button data-ip="${esc(t.ip)}">Connect</button></div>`).join("");
+    else h += '<p class="note">No Frame found yet. Turn the TV on (Art Mode is fine), check this computer is on the same Wi‑Fi, then search again. Guest networks can hide TVs.</p>';
+  }
+  $("dBody").innerHTML = h;
+}
+
+let polling = false;
+async function poll() {
+  try {
+    st = await api("state");
+  } catch (e) {
+    $("tvtext").textContent = "Frame Art isn't running. Open the app again."; return;
+  }
+  onTv = new Set(st.uploaded);
+  const pill = $("tvpill");
+  pill.classList.toggle("on", !!st.tv);
+  $("tvtext").textContent = st.tv ? `Connected to ${st.tv.name}` : st.scanning ? "Looking for your Frame…" : st.tvs?.length ? `Found ${st.tvs.length === 1 ? st.tvs[0].name : st.tvs.length + " Frames"}` : "No TV connected";
+  $("tvbtn").textContent = st.tv ? "Change" : "Connect";
+  const j = st.job || {};
+  $("prog").hidden = !j.running;
+  if (j.running) { $("ptext").textContent = `Sending ${Math.min(j.done + 1, j.total)} of ${j.total}${j.current ? ": " + j.current : ""}`; $("pbar").style.width = (100 * j.done / Math.max(1, j.total)) + "%"; }
+  if (poll.wasRunning && !j.running) { toast(j.stopped || (j.failed?.length ? `Done. ${j.failed.length} couldn't be sent.` : "Done. Your art is on the TV.")); render(); }
+  poll.wasRunning = j.running;
+  if ($("dlg").classList.contains("open")) { if (st.pairing === "ok" && st.tv && poll.wasPairing) { $("dlg").classList.remove("open"); toast(`Connected to ${st.tv.name}`); } else paintDlg(); }
+  poll.wasPairing = st.pairing === "waiting";
+  if (j.running || poll.n++ % 4 === 0) document.querySelectorAll(".c").forEach(el => { const t = onTv.has(el.dataset.id), b = el.querySelector(".badge"); if (t && !b) el.querySelector(".tick").insertAdjacentHTML("afterend", '<span class="badge">On TV</span>'); if (!t && b) b.remove(); });
+  bar();
+  if ($("lb").classList.contains("open")) { const a = view[cur]; if (a) { $("lbAdd").hidden = onTv.has(a.id); $("lbShow").hidden = $("lbRm").hidden = !onTv.has(a.id); $("lbAdd").disabled = !st.tv; } }
+}
+poll.n = 0;
+setInterval(poll, 1500);
+
+fetch("art.json").then(r => r.json()).then(async d => {
+  art = d.map(a => ({ ...a, k: (a.t + " " + a.a).toLowerCase() }));
+  $("hero").style.backgroundImage = 'url("hero.jpg")';
+  $("heroCap").textContent = "The Hunters in the Snow — Pieter Bruegel the Elder";
+  await poll();
+  render();
+  if (!st.tv) setTimeout(() => { if (!st.tv) openDlg(); }, 1200);
+});
+}
