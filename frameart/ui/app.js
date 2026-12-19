@@ -144,6 +144,55 @@ $("shuf").onchange = e => { cfg.shuffle = e.target.checked; saveCfg(); };
 $("applySlide").onclick = async () => { if (!st.tv) return openDlg(); try { await api("slideshow", { minutes: +cfg.slide, shuffle: cfg.shuffle }); toast(+cfg.slide ? "Slideshow set on your TV" : "Slideshow turned off"); } catch (e) { toast(e.message); } };
 paintSet();
 
+// ---------- your own photos ----------
+let ownFit = "fill";
+const ownThumb = cid => `/own/${encodeURIComponent(cid)}.jpg?k=${encodeURIComponent(KEY)}`;
+async function paintOwn() {
+  let list = [];
+  try { list = await api("own"); } catch (e) {}
+  $("oHave").hidden = !list.length;
+  $("oGrid").innerHTML = list.map(o => `<div class="oc"><img src="${ownThumb(o.cid)}" alt="${esc(o.name)}"><div><button class="go" data-oshow="${esc(o.cid)}">Show</button><button data-orm="${esc(o.cid)}">Remove</button></div></div>`).join("");
+}
+function openOwn() { if (!st.tv) { toast("Connect your TV first"); return openDlg(); } $("own").classList.add("open"); paintOwn(); }
+const closeOwn = () => $("own").classList.remove("open");
+async function sendOwn(files) {
+  files = [...files].filter(f => f.type.startsWith("image/") || /\.(heic|heif)$/i.test(f.name));
+  if (!files.length) return toast("Those aren't photos");
+  if (!st.tv) return openDlg();
+  let ok = 0;
+  for (const [i, f] of files.entries()) {
+    $("oProg").hidden = false; $("oProg").textContent = `Sending ${i + 1} of ${files.length}: ${f.name}…`;
+    const q = new URLSearchParams({ name: f.name.replace(/\.[^.]+$/, ""), fit: ownFit, matte: "none", show: i === 0 ? "1" : "0" });
+    try {
+      const r = await fetch("/api/own/upload?" + q, { method: "POST", headers: { "X-Key": KEY, "Content-Type": "application/octet-stream" }, body: f });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || `HTTP ${r.status}`);
+      ok++; paintOwn();
+    } catch (e) { toast(`${f.name}: ${e.message}`); }
+  }
+  $("oProg").textContent = ok ? `Done. ${ok} photo${ok > 1 ? "s" : ""} added${ok ? ", and the first is on your TV now" : ""}.` : "Nothing was sent.";
+}
+$("ownBtn").onclick = openOwn;
+$("oX").onclick = closeOwn;
+$("own").addEventListener("click", async e => {
+  if (e.target === $("own")) return closeOwn();
+  const f = e.target.closest("[data-fit]");
+  if (f) { ownFit = f.dataset.fit; document.querySelectorAll("#own [data-fit]").forEach(b => { b.classList.toggle("on", b === f); b.setAttribute("aria-checked", b === f); }); }
+  const s = e.target.closest("[data-oshow]");
+  if (s) { s.disabled = true; toast("Switching your TV…"); try { await api("own/show", { cid: s.dataset.oshow }); toast("Now showing on your TV"); } catch (err) { toast(err.message); } s.disabled = false; }
+  const r = e.target.closest("[data-orm]");
+  if (r) { r.disabled = true; try { await api("own/remove", { cid: r.dataset.orm }); paintOwn(); toast("Removed from your TV"); } catch (err) { toast(err.message); r.disabled = false; } }
+});
+$("oFile").onchange = e => { sendOwn(e.target.files); e.target.value = ""; };
+const drop = $("oDrop");
+["dragenter", "dragover"].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add("over"); }));
+["dragleave", "drop"].forEach(t => drop.addEventListener(t, () => drop.classList.remove("over")));
+drop.addEventListener("drop", e => { e.preventDefault(); sendOwn(e.dataTransfer.files); });
+// Dropping photos anywhere on the window opens Your photos and sends them.
+addEventListener("dragover", e => { if ([...(e.dataTransfer?.types || [])].includes("Files")) e.preventDefault(); });
+addEventListener("drop", e => { if (e.target.closest && e.target.closest("#oDrop")) return; if (e.dataTransfer?.files?.length) { e.preventDefault(); openOwn(); sendOwn(e.dataTransfer.files); } });
+addEventListener("keydown", e => { if (e.key === "Escape" && $("own").classList.contains("open")) closeOwn(); });
+
 function openDlg() { $("dlg").classList.add("open"); paintDlg(); if (!st.tvs?.length && !st.scanning) api("scan", {}).then(poll); }
 $("dClose").onclick = () => $("dlg").classList.remove("open");
 $("dScan").onclick = () => api("scan", {}).then(poll);

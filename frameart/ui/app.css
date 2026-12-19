@@ -86,6 +86,22 @@ select{font-size:16px;min-height:44px;border-radius:8px;border:1px solid var(--l
 .lb .act{background:#d9b86c!important;border-color:#d9b86c!important;color:#141210!important;font-weight:600}
 .lb .nav,.lb .x{position:absolute;width:48px;height:48px;border-radius:50%;border:1px solid #4a443c;background:#141210b3;color:#efe9de;font-size:22px}
 .lb .nav{top:45%}.lb .prev{left:12px}.lb .next{right:12px}.lb .x{top:12px;right:12px;font-size:18px}
+.ownbtn{margin-left:10px;border:1px solid #4a443c;background:#141210cc;color:#efe9de;border-radius:999px;padding:10px 16px;min-height:44px;backdrop-filter:blur(6px);font-weight:500}
+.ownbtn:hover{border-color:#d9b86c}
+.own .box{max-width:640px;position:relative;max-height:90vh;overflow:auto}
+.own .ox{position:absolute;top:14px;right:14px;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:none}
+.own .drop{display:grid;place-items:center;gap:4px;border:2px dashed var(--line);border-radius:12px;padding:28px 16px;cursor:pointer;text-align:center}
+.own .drop:hover,.own .drop.over{border-color:var(--gold);background:#d9b86c12}
+.own .drop b{font-size:17px}.own .drop span{color:var(--mute);font-size:13px}
+.own .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 0}
+.own .seg button{border:1px solid var(--line);border-radius:10px;background:none;padding:10px;text-align:left;display:grid;gap:2px}
+.own .seg button.on{border-color:var(--gold);background:#d9b86c18}.own .seg span{font-size:12px;color:var(--mute)}
+.own .oprog{margin:12px 0 0;font-size:14px;color:var(--mute)}
+.own h3{font:500 22px "Cormorant Garamond",serif;margin:18px 0 8px}
+.own .ogrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.own .oc{display:grid;gap:6px}.own .oc img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:6px;background:#0004}
+.own .oc div{display:flex;gap:6px}.own .oc button{flex:1;border-radius:999px;border:1px solid var(--line);background:none;padding:6px 8px;font-size:13px;min-height:34px}
+.own .oc button.go{background:#d9b86c;border-color:#d9b86c;color:#141210;font-weight:600}
 .dlg{position:fixed;inset:0;z-index:70;background:#0009;display:none;place-items:center;padding:16px}
 .dlg.open{display:grid}
 .dlg .box{background:var(--card);color:var(--ink);border-radius:14px;max-width:520px;width:100%;padding:26px;box-shadow:0 30px 80px #000a}

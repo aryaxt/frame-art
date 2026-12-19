@@ -2,6 +2,7 @@
 
 It serves the UI on 127.0.0.1 only, with a per-launch key so other web pages can't call it.
 """
+import io
 import json
 import logging
 import os
@@ -10,6 +11,7 @@ import secrets
 import sys
 import threading
 import time
+import urllib.parse
 import urllib.request
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -18,7 +20,7 @@ from pathlib import Path
 from . import tv as tvmod
 
 log = logging.getLogger("frameart")
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 # Full-size images are fetched from here by artwork id (0001.jpg ...).
 IMAGE_BASE = os.environ.get("FRAMEART_IMAGE_BASE", "https://github.com/aryaxt/frame-art/releases/download/images-v1/")
 
@@ -77,6 +79,49 @@ class State:
 
 
 S = State()
+OWN = S.dir / "own"
+OWN.mkdir(exist_ok=True)
+MAX_UPLOAD = 80 * 1024 * 1024
+
+
+def own_list():
+    tv = S.data["tv"]
+    return S.data.setdefault("own", {}).setdefault(tv["ip"], []) if tv else []
+
+
+def prepare_photo(data, fit):
+    """Your own photo -> a 3840x2160 JPEG for the Frame. fill: crop to fill the screen; fit: whole photo on a soft blurred backdrop."""
+    from PIL import Image, ImageFilter, ImageOps
+    try:
+        import pillow_heif  # iPhone HEIC photos
+        pillow_heif.register_heif_opener()
+    except Exception:
+        pass
+    Image.MAX_IMAGE_PIXELS = 300_000_000
+    im = ImageOps.exif_transpose(Image.open(io.BytesIO(data))).convert("RGB")
+    W, H = 3840, 2160
+    if fit == "fit":
+        bg = ImageOps.fit(im, (W // 16, H // 16), Image.BILINEAR).filter(ImageFilter.GaussianBlur(3))
+        bg = bg.resize((W, H), Image.BICUBIC).point(lambda v: int(v * 0.7))
+        fg = ImageOps.contain(im, (W, H), Image.LANCZOS)
+        bg.paste(fg, ((W - fg.width) // 2, (H - fg.height) // 2))
+        im = bg
+    else:
+        im = ImageOps.fit(im, (W, H), Image.LANCZOS)
+    out = io.BytesIO(); im.save(out, "JPEG", quality=92, optimize=True)
+    th = io.BytesIO(); im.resize((560, 315), Image.LANCZOS).save(th, "JPEG", quality=82)
+    return out.getvalue(), th.getvalue()
+
+
+def add_own(data, name, fit, matte, show):
+    full, thumb = prepare_photo(data, fit)
+    cid = S.frame.upload(full, matte)
+    (OWN / f"{cid}.jpg").write_bytes(thumb)
+    own_list().insert(0, {"cid": cid, "name": name[:120], "fit": fit, "added": int(time.time())})
+    S.save()
+    if show:
+        S.frame.show(cid)
+    return {"cid": cid}
 ART = {a["id"]: a for a in json.loads((resource_dir() / "ui" / "art.json").read_text())}
 
 
@@ -203,7 +248,17 @@ class Handler(BaseHTTPRequestHandler):
             S.last_ping = time.time()
             if path == "/api/state":
                 return self._send(200, public_state())
+            if path == "/api/own":
+                return self._send(200, own_list())
             return self._send(404, {"error": "not found"})
+        if path.startswith("/own/"):
+            # Previews of your own photos; the key comes in the query string since <img> can't send headers.
+            q = urllib.parse.parse_qs(self.path.partition("?")[2])
+            cid = path[5:].removesuffix(".jpg")
+            f = OWN / f"{cid}.jpg"
+            if q.get("k", [""])[0] != KEY or not cid.replace("_", "").isalnum() or not f.is_file():
+                return self._send(404, b"not found", "text/plain")
+            return self._send(200, f.read_bytes(), "image/jpeg")
         if path == "/":
             path = "/index.html"
         f = (resource_dir() / "ui" / path.lstrip("/")).resolve()
@@ -218,6 +273,8 @@ class Handler(BaseHTTPRequestHandler):
         if not self._host_ok() or self.headers.get("X-Key") != KEY:
             return self._send(403, {"error": "forbidden"})
         S.last_ping = time.time()
+        if self.path.split("?")[0] == "/api/own/upload":
+            return self._own_upload()
         try:
             n = int(self.headers.get("Content-Length") or 0)
             body = json.loads(self.rfile.read(n) or b"{}")
@@ -231,6 +288,26 @@ class Handler(BaseHTTPRequestHandler):
         except Exception as e:
             log.exception("api error")
             return self._send(500, {"error": str(e)[:300]})
+
+    def _own_upload(self):
+        try:
+            n = int(self.headers.get("Content-Length") or 0)
+            if not 0 < n <= MAX_UPLOAD:
+                return self._send(413, {"error": "Photos must be under 80 MB"})
+            data = self.rfile.read(n)
+            if not S.frame:
+                return self._send(400, {"error": "No TV connected yet"})
+            q = urllib.parse.parse_qs(self.path.partition("?")[2])
+            fit = "fit" if q.get("fit", ["fill"])[0] == "fit" else "fill"
+            matte = q.get("matte", ["none"])[0]; tvmod.valid_matte(matte)
+            name = q.get("name", ["Photo"])[0]
+            return self._send(200, add_own(data, name, fit, matte, q.get("show", ["0"])[0] == "1"))
+        except Exception as e:
+            log.exception("own upload failed")
+            msg = str(e)
+            if "cannot identify image" in msg:
+                msg = "That file isn't a photo this app can read (JPEG, PNG, HEIC, WebP, TIFF)."
+            return self._send(500, {"error": msg[:300]})
 
     def route(self, path, b):
         if path == "/api/scan":
@@ -275,6 +352,17 @@ class Handler(BaseHTTPRequestHandler):
                     up.pop(i, None)
                 S.save()
             return {"removed": len(ids)}
+        own = {o["cid"]: o for o in own_list()}
+        if path == "/api/own/show":
+            S.frame.show(own[str(b["cid"])]["cid"]); return
+        if path == "/api/own/matte":
+            S.frame.matte(own[str(b["cid"])]["cid"], b.get("matte") or "none"); return
+        if path == "/api/own/remove":
+            cid = own[str(b["cid"])]["cid"]
+            S.frame.delete([cid])
+            S.data["own"][S.data["tv"]["ip"]] = [o for o in own_list() if o["cid"] != cid]
+            (OWN / f"{cid}.jpg").unlink(missing_ok=True)
+            S.save(); return
         if path == "/api/sync":
             on_tv = set(S.frame.my_photos())
             for k in [k for k, v in up.items() if v not in on_tv]:

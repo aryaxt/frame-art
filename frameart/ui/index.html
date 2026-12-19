@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Frame Art</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=3">
+<link rel="stylesheet" href="app.css?v=4">
 </head>
 <body>
 <header class="hero" id="hero"><div class="in">
 <h1>Frame Art</h1>
 <p>Public-domain masterpieces in 4K for your Samsung Frame. Pick a painting, choose a matte and send it straight to your TV.</p>
-<div class="tvpill" id="tvpill"><span class="dot"></span><span id="tvtext">Looking for your Frame…</span><button id="tvbtn">Connect</button></div>
+<div class="tvpill" id="tvpill"><span class="dot"></span><span id="tvtext">Looking for your Frame…</span><button id="tvbtn">Connect</button></div><button class="ownbtn" id="ownBtn">＋ Send your own photos</button>
 </div><div class="cap" id="heroCap"></div></header>
 
 <div class="tools"><div class="in">
@@ -54,6 +54,19 @@
 <button class="pick" id="lbPick" title="Add to your selection, then send them all at once with the button at the bottom">☆ Select</button><button class="act" id="lbAdd">Show on TV</button><button class="act" id="lbShow">Show on TV</button><button class="ghost" id="lbRm">Remove from TV</button></div></div>
 </div>
 
+<div class="dlg own" id="own" role="dialog" aria-modal="true" aria-labelledby="oT"><div class="box">
+<button class="ox" id="oX" aria-label="Close">✕</button>
+<h2 id="oT">Your photos</h2>
+<label class="drop" id="oDrop"><input type="file" id="oFile" accept="image/*,.heic,.heif" multiple hidden><b>Choose photos</b><span>or drag them here · JPEG, PNG, HEIC</span></label>
+<div class="seg" role="radiogroup" aria-label="How to fit the screen">
+<button data-fit="fill" class="on" role="radio" aria-checked="true"><b>Fill the screen</b><span>Crops the edges</span></button>
+<button data-fit="fit" role="radio" aria-checked="false"><b>Whole photo</b><span>Soft blurred sides</span></button>
+</div>
+<p class="oprog" id="oProg" hidden></p>
+<h3 id="oHave" hidden>On your TV</h3>
+<div class="ogrid" id="oGrid"></div>
+</div></div>
+
 <div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dT"><div class="box">
 <h2 id="dT">Connect your Frame</h2>
 <div id="dBody"></div>
@@ -61,6 +74,6 @@
 <details><summary>Enter the TV's address yourself</summary><p class="note">On the TV: Settings › General › Network › Network Status.</p><div class="row"><input id="dIp" placeholder="192.168.1.50" inputmode="decimal"><button id="dIpGo">Connect</button></div></details>
 </div></div>
 <div class="toast" id="toast"></div>
-<script src="app.js?v=3"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>
