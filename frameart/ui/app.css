@@ -57,6 +57,10 @@ select{font-size:16px;min-height:44px;border-radius:8px;border:1px solid var(--l
 .bar .in{max-width:1240px;margin:0 auto;padding:12px 24px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .bar .n{font:500 22px "Cormorant Garamond",serif;margin-right:auto}
 .bar button{border-radius:999px;padding:10px 18px;min-height:44px;border:1px solid #4a443c;background:none;color:#efe9de;font-size:14px}
+.bar .hint{margin-right:auto;color:#cfc6b4;font-size:14px}
+.bar .hint b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;border:2px solid #efe9de;font-size:14px;line-height:1}
+.tick::before{content:"+";color:#fff;font-size:22px;line-height:1;font-weight:500}
+.c.on .tick::before{content:"✓";color:#141210;font-size:18px}
 .bar .pri{background:#d9b86c;border-color:#d9b86c;color:#141210;font-weight:600}
 .prog{display:flex;align-items:center;gap:12px;width:100%}
 .prog .pt{font-size:14px;color:#cfc6b4;flex:0 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:55%}

@@ -49,7 +49,7 @@ function render() {
   $("cnt").textContent = `${view.length} shown`;
   bar();
 }
-const card = a => `<div class="c${picks.has(a.id) ? " on" : ""}" data-id="${a.id}"><button class="im" data-open="${a.id}" aria-label="View ${esc(a.t)}"><img loading="lazy" decoding="async" src="t/${a.id}.jpg" alt="${esc(a.t)} by ${esc(a.a)}"></button><button class="tick" data-tick="${a.id}" aria-label="Select ${esc(a.t)}" aria-pressed="${picks.has(a.id)}">✓</button>${onTv.has(a.id) ? '<span class="badge">On TV</span>' : ""}<h3>${esc(a.t)}</h3><p>${esc(a.a)}</p></div>`;
+const card = a => `<div class="c${picks.has(a.id) ? " on" : ""}" data-id="${a.id}"><button class="im" data-open="${a.id}" aria-label="View ${esc(a.t)}"><img loading="lazy" decoding="async" src="t/${a.id}.jpg" alt="${esc(a.t)} by ${esc(a.a)}"></button><button class="tick" data-tick="${a.id}" aria-label="Select ${esc(a.t)}" aria-pressed="${picks.has(a.id)}" title="Select"></button>${onTv.has(a.id) ? '<span class="badge">On TV</span>' : ""}<h3>${esc(a.t)}</h3><p>${esc(a.a)}</p></div>`;
 
 function setPick(id, on) {
   on ? picks.add(id) : picks.delete(id); savePicks(); bar();
@@ -59,6 +59,8 @@ function setPick(id, on) {
 function bar() {
   const n = picks.size, fresh = [...picks].filter(id => !onTv.has(id)).length;
   $("nSel").textContent = `${n} selected`;
+  $("nSel").hidden = !n; $("clearAll").hidden = !n; $("hint").hidden = !!n;
+  $("addPicked").hidden = !n && !!st.tv;
   $("addPicked").textContent = !st.tv ? "Connect TV to add" : fresh ? `Add ${fresh} to TV` : (n ? "All selected are on TV" : "Select paintings to add");
   $("addPicked").disabled = !!st.tv && !fresh;
 }
