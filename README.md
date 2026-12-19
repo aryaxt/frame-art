@@ -1,6 +1,6 @@
 # Frame Art
 
-804 public-domain masterpieces in 4K (3840×2160), cropped to fill a Samsung Frame TV with no matte, plus a small app that sends them to your TV over Wi‑Fi.
+735 public-domain masterpieces in 4K (3840×2160), cropped to fill a Samsung Frame TV with no matte, plus a small app that sends them to your TV over Wi‑Fi.
 
 **Browse and pick:** https://claude.ai/artifact/WznRH3G8gxGBToBJNdyhv3
 
@@ -9,7 +9,7 @@
 Everything is in the [images-v1 release](https://github.com/aryaxt/frame-art/releases/tag/images-v1):
 
 - **Zips by style** (Famous Masterpieces, Oil Paintings, Watercolors, Japanese Woodblock, Abstract & Modern). Unzip and copy to a USB stick (exFAT), plug it into the TV, and import under Art Mode › My Photos.
-- **Single images** named by number (`0001.jpg` … `0804.jpg`). [`art.json`](https://github.com/aryaxt/frame-art/releases/download/images-v1/art.json) maps each number to its artist, title and category.
+- **Single images** named by number (`0001.jpg` … `0804.jpg` (numbers of removed works are skipped)). [`art.json`](https://github.com/aryaxt/frame-art/releases/download/images-v1/art.json) maps each number to its artist, title and category.
 
 ## Is this legal?
 
