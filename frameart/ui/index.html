@@ -17,7 +17,7 @@
 <div class="tools"><div class="in">
 <input id="q" type="search" placeholder="Search artist or title" aria-label="Search artist or title">
 <div id="chips" style="display:contents"></div>
-<button class="chip" id="mine" aria-pressed="false">★ Picked</button>
+<button class="chip" id="mine" aria-pressed="false">★ Selected</button>
 <button class="chip" id="ontv" aria-pressed="false">On my TV</button>
 <span id="cnt"></span>
 </div></div>
@@ -38,7 +38,7 @@
 
 <div class="bar"><div class="in">
 <div class="prog" id="prog" hidden><div class="pt" id="ptext"></div><div class="pb"><i id="pbar"></i></div><button id="cancel">Stop</button></div>
-<span class="n" id="nSel">0 picked</span>
+<span class="n" id="nSel">0 selected</span>
 <button id="clearAll">Clear</button>
 <button class="pri" id="addPicked">Add to TV</button>
 </div></div>
@@ -50,7 +50,7 @@
 <div class="stage"><div class="mat" id="lbMat"><img id="lbImg" alt=""></div></div>
 <div class="meta"><div class="mt"><h3 id="lbT"></h3><p id="lbA"></p></div>
 <div class="ctl"><select id="lbStyle" aria-label="Matte style"></select><select id="lbCol" aria-label="Matte colour"></select>
-<button class="pick" id="lbPick">Pick</button><button class="act" id="lbAdd">Add to TV</button><button class="act" id="lbShow">Show now</button><button class="ghost" id="lbRm">Remove from TV</button></div></div>
+<button class="pick" id="lbPick" title="Add to your selection, then send them all at once with the button at the bottom">☆ Select</button><button class="act" id="lbAdd">Show on TV</button><button class="act" id="lbShow">Show on TV</button><button class="ghost" id="lbRm">Remove from TV</button></div></div>
 </div>
 
 <div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dT"><div class="box">

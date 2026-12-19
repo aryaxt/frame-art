@@ -104,7 +104,7 @@ def image_bytes(art_id):
 def worker():
     fails_in_row = 0
     while True:
-        art_id, matte = S.queue.get()
+        art_id, matte, show = S.queue.get()
         job = S.job
         if job.get("cancel"):
             job["done"] += 1
@@ -120,6 +120,9 @@ def worker():
                 cid = S.frame.upload(image_bytes(art_id), matte or "none")
                 S.uploaded()[art_id] = cid
                 S.save()
+            if show:
+                S.frame.show(S.uploaded()[art_id])
+                job["shown"] = art_id
             fails_in_row = 0
         except Exception as e:
             log.exception("upload failed: %s", art_id)
@@ -245,11 +248,11 @@ class Handler(BaseHTTPRequestHandler):
         if not S.frame:
             raise RuntimeError("No TV connected yet")
         if path == "/api/add":
-            items = [(str(i["id"]), i.get("matte") or "none") for i in b["items"]]
-            for art_id, m in items:
+            items = [(str(i["id"]), i.get("matte") or "none", bool(i.get("show"))) for i in b["items"]]
+            for art_id, m, _ in items:
                 ART[art_id]; tvmod.valid_matte(m)
             if not S.job["running"]:
-                S.job = {"total": 0, "done": 0, "failed": [], "current": "", "running": True, "stopped": ""}
+                S.job = {"total": 0, "done": 0, "failed": [], "current": "", "running": True, "stopped": "", "shown": ""}
             S.job["total"] += len(items)
             for it in items:
                 S.queue.put(it)

@@ -49,7 +49,7 @@ function render() {
   $("cnt").textContent = `${view.length} shown`;
   bar();
 }
-const card = a => `<div class="c${picks.has(a.id) ? " on" : ""}" data-id="${a.id}"><button class="im" data-open="${a.id}" aria-label="View ${esc(a.t)}"><img loading="lazy" decoding="async" src="t/${a.id}.jpg" alt="${esc(a.t)} by ${esc(a.a)}"></button><button class="tick" data-tick="${a.id}" aria-label="Pick ${esc(a.t)}" aria-pressed="${picks.has(a.id)}">✓</button>${onTv.has(a.id) ? '<span class="badge">On TV</span>' : ""}<h3>${esc(a.t)}</h3><p>${esc(a.a)}</p></div>`;
+const card = a => `<div class="c${picks.has(a.id) ? " on" : ""}" data-id="${a.id}"><button class="im" data-open="${a.id}" aria-label="View ${esc(a.t)}"><img loading="lazy" decoding="async" src="t/${a.id}.jpg" alt="${esc(a.t)} by ${esc(a.a)}"></button><button class="tick" data-tick="${a.id}" aria-label="Select ${esc(a.t)}" aria-pressed="${picks.has(a.id)}">✓</button>${onTv.has(a.id) ? '<span class="badge">On TV</span>' : ""}<h3>${esc(a.t)}</h3><p>${esc(a.a)}</p></div>`;
 
 function setPick(id, on) {
   on ? picks.add(id) : picks.delete(id); savePicks(); bar();
@@ -58,8 +58,8 @@ function setPick(id, on) {
 }
 function bar() {
   const n = picks.size, fresh = [...picks].filter(id => !onTv.has(id)).length;
-  $("nSel").textContent = `${n} picked`;
-  $("addPicked").textContent = !st.tv ? "Connect TV to add" : fresh ? `Add ${fresh} to TV` : (n ? "All picked are on TV" : "Add to TV");
+  $("nSel").textContent = `${n} selected`;
+  $("addPicked").textContent = !st.tv ? "Connect TV to add" : fresh ? `Add ${fresh} to TV` : (n ? "All selected are on TV" : "Select paintings to add");
   $("addPicked").disabled = !!st.tv && !fresh;
 }
 
@@ -85,7 +85,7 @@ function showLb() {
   $("lbImg").src = `t/${a.id}.jpg`; $("lbImg").alt = `${a.t} by ${a.a}`;
   $("lbT").textContent = a.t; $("lbA").textContent = `${a.a} · ${CATS[a.c]} · ${cur + 1} of ${view.length}`;
   const p = picks.has(a.id), t = onTv.has(a.id), [s, c] = (matteOf(a.id) + "_").split("_");
-  $("lbPick").classList.toggle("on", p); $("lbPick").textContent = p ? "✓ Picked" : "Pick";
+  $("lbPick").classList.toggle("on", p); $("lbPick").textContent = p ? "★ Selected" : "☆ Select";
   $("lbStyle").value = s; $("lbCol").value = c || cfg.color; $("lbCol").disabled = s === "none";
   $("lbAdd").hidden = t; $("lbShow").hidden = !t; $("lbRm").hidden = !t;
   $("lbAdd").disabled = !st.tv;
@@ -107,8 +107,12 @@ async function setLbMatte() {
   if (onTv.has(a.id)) { try { await api("matte", { id: a.id, matte: matteOf(a.id) }); toast("Matte changed on the TV"); } catch (e) { toast(e.message); } }
 }
 $("lbStyle").onchange = setLbMatte; $("lbCol").onchange = setLbMatte;
-$("lbAdd").onclick = () => addToTv([view[cur].id]);
-$("lbShow").onclick = async () => { try { $("lbShow").disabled = true; await api("show", { id: view[cur].id }); toast("Showing on your TV now"); } catch (e) { toast(e.message); } finally { $("lbShow").disabled = false; } };
+$("lbAdd").onclick = async () => {
+  if (!st.tv) return openDlg();
+  const a = view[cur];
+  try { await api("add", { items: [{ id: a.id, matte: matteOf(a.id), show: true }] }); toast(`Sending “${a.t}”. It appears on your TV in a few seconds.`); poll(); } catch (e) { toast(e.message); }
+};
+$("lbShow").onclick = async () => { try { $("lbShow").disabled = true; toast("Switching your TV…"); await api("show", { id: view[cur].id }); toast("Now showing on your TV"); } catch (e) { toast(e.message); } finally { $("lbShow").disabled = false; } };
 $("lbRm").onclick = async () => { try { await api("remove", { ids: [view[cur].id] }); toast("Removed from your TV"); await poll(); showLb(); } catch (e) { toast(e.message); } };
 addEventListener("keydown", e => {
   if (!$("lb").classList.contains("open")) return;
@@ -174,7 +178,7 @@ async function poll() {
   const j = st.job || {};
   $("prog").hidden = !j.running;
   if (j.running) { $("ptext").textContent = `Sending ${Math.min(j.done + 1, j.total)} of ${j.total}${j.current ? ": " + j.current : ""}`; $("pbar").style.width = (100 * j.done / Math.max(1, j.total)) + "%"; }
-  if (poll.wasRunning && !j.running) { toast(j.stopped || (j.failed?.length ? `Done. ${j.failed.length} couldn't be sent.` : "Done. Your art is on the TV.")); render(); }
+  if (poll.wasRunning && !j.running) { toast(j.stopped || (j.failed?.length ? `Done. ${j.failed.length} couldn't be sent.` : j.shown && j.total === 1 ? "Now showing on your TV" : `Done. ${j.total} added to your TV’s My Photos.`)); render(); }
   poll.wasRunning = j.running;
   if ($("dlg").classList.contains("open")) { if (st.pairing === "ok" && st.tv && poll.wasPairing) { $("dlg").classList.remove("open"); toast(`Connected to ${st.tv.name}`); } else paintDlg(); }
   poll.wasPairing = st.pairing === "waiting";

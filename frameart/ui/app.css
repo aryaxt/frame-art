@@ -64,7 +64,7 @@ select{font-size:16px;min-height:44px;border-radius:8px;border:1px solid var(--l
 .prog .pb i{display:block;height:100%;width:0;background:#d9b86c;transition:width .3s}
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#efe9de;color:#141210;padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:80;max-width:90vw}
 .toast.show{opacity:1}
-.lb{position:fixed;inset:0;z-index:50;background:#0b0a09f7;display:none;flex-direction:column;color:#efe9de}
+.lb{position:fixed;inset:0;z-index:50;background:#0b0a09;display:none;flex-direction:column;color:#efe9de}
 .lb.open{display:flex}
 .lb .stage{flex:1;display:grid;place-items:center;padding:20px 70px 0;min-height:0}
 .mat{display:grid;place-items:center;max-width:100%;max-height:100%;background:var(--mc,transparent);transition:padding .2s,background .2s}
