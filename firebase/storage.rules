@@ -1,0 +1,12 @@
+rules_version = '2';
+// Frame Art: the catalog, previews and full images are public to read.
+// Nobody writes from an app: tools/publish_catalog.py uploads with the owner's own credentials.
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /catalog/{file} { allow read; }
+    match /previews/{file} { allow read; }
+    match /thumbs/{file} { allow read; }
+    match /images/{file} { allow read; }
+    match /{path=**} { allow read, write: if false; }
+  }
+}
