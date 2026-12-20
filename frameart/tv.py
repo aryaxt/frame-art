@@ -48,49 +48,75 @@ def _local_networks():
     return nets
 
 
-def _device_info(ip, timeout=2.0):
-    try:
-        with urllib.request.urlopen(f"http://{ip}:8001/api/v2/", timeout=timeout) as r:
-            d = json.loads(r.read()).get("device", {})
-    except Exception:
+def _device_info(ip, timeout=3.0, tries=2):
+    d = None
+    for _ in range(tries):
+        try:
+            with urllib.request.urlopen(f"http://{ip}:8001/api/v2/", timeout=timeout) as r:
+                d = json.loads(r.read()).get("device", {})
+            break
+        except Exception:
+            continue
+    if d is None:
         return None
     if str(d.get("FrameTVSupport", "")).lower() != "true":
         return None
     return {"ip": ip, "name": d.get("name") or "Frame TV", "model": d.get("modelName") or ""}
 
 
-def _ssdp(timeout=3.0):
-    msg = (b'M-SEARCH * HTTP/1.1\r\nHOST: 239.255.255.250:1900\r\nMAN: "ssdp:discover"\r\nMX: 2\r\n'
-           b"ST: urn:samsung.com:device:RemoteControlReceiver:1\r\n\r\n")
+def _ssdp(wait=4.0):
+    """Ask the network who's a Samsung TV. Sent a few times with several device types, since replies get lost on busy Wi-Fi."""
+    import time
+    targets = [b"urn:samsung.com:device:RemoteControlReceiver:1", b"urn:schemas-upnp-org:device:MediaRenderer:1",
+               b"urn:dial-multiscreen-org:service:dial:1"]
     found = set()
     try:
         s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-        s.settimeout(timeout)
-        s.sendto(msg, ("239.255.255.250", 1900))
-        while True:
-            _, addr = s.recvfrom(4096)
-            found.add(addr[0])
+        s.setsockopt(socket.IPPROTO_IP, socket.IP_MULTICAST_TTL, 2)
+        s.settimeout(0.3)
+        end = time.time() + wait
+        sent = 0
+        while time.time() < end:
+            if sent < 3 and time.time() > end - wait + sent * 1.0:
+                for st in targets:
+                    s.sendto(b'M-SEARCH * HTTP/1.1\r\nHOST: 239.255.255.250:1900\r\nMAN: "ssdp:discover"\r\nMX: 2\r\nST: ' + st + b"\r\n\r\n",
+                             ("239.255.255.250", 1900))
+                sent += 1
+            try:
+                _, addr = s.recvfrom(4096)
+                found.add(addr[0])
+            except socket.timeout:
+                pass
+        s.close()
     except OSError:
         pass
     return found
 
 
-def discover():
-    """Find Frame TVs: SSDP first, then a quick port scan of the local /24s."""
-    candidates = set(_ssdp())
+def discover(known=()):
+    """Find Frame TVs three ways at once: TVs seen before, an SSDP broadcast, and a scan of this Wi-Fi's addresses."""
+    candidates = set(known)
+    ssdp = {}
+    t = threading.Thread(target=lambda: ssdp.setdefault("ips", _ssdp()), daemon=True)
+    t.start()
 
-    def open_8001(ip):
-        try:
-            with socket.create_connection((ip, 8001), timeout=0.5):
-                return ip
-        except OSError:
-            return None
+    def open_port(ip):
+        for port in (8001, 8002):
+            try:
+                with socket.create_connection((ip, port), timeout=1.0):
+                    return ip
+            except OSError:
+                continue
+        return None
 
     hosts = [str(h) for n in _local_networks() for h in n.hosts()]
     with ThreadPoolExecutor(128) as ex:
-        candidates |= {ip for ip in ex.map(open_8001, hosts) if ip}
+        candidates |= {ip for ip in ex.map(open_port, hosts) if ip}
+    t.join()
+    candidates |= ssdp.get("ips", set())
     with ThreadPoolExecutor(16) as ex:
         tvs = [d for d in ex.map(_device_info, sorted(candidates)) if d]
+    log.info("discover: %d candidates, %d Frame TVs", len(candidates), len(tvs))
     return sorted(tvs, key=lambda d: d["name"])
 
 

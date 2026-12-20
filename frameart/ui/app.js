@@ -193,7 +193,7 @@ addEventListener("dragover", e => { if ([...(e.dataTransfer?.types || [])].inclu
 addEventListener("drop", e => { if (e.target.closest && e.target.closest("#oDrop")) return; if (e.dataTransfer?.files?.length) { e.preventDefault(); openOwn(); sendOwn(e.dataTransfer.files); } });
 addEventListener("keydown", e => { if (e.key === "Escape" && $("own").classList.contains("open")) closeOwn(); });
 
-function openDlg() { $("dlg").classList.add("open"); paintDlg(); if (!st.tvs?.length && !st.scanning) api("scan", {}).then(poll); }
+function openDlg() { $("dlg").classList.add("open"); paintDlg(); if (!st.scanning) api("scan", {}).then(poll); }
 $("dClose").onclick = () => $("dlg").classList.remove("open");
 $("dScan").onclick = () => api("scan", {}).then(poll);
 $("tvbtn").onclick = () => st.tv ? (confirmForget()) : openDlg();
@@ -202,14 +202,20 @@ $("dIpGo").onclick = () => pair($("dIp").value.trim());
 $("dlg").addEventListener("click", e => { const b = e.target.closest("[data-ip]"); if (b) pair(b.dataset.ip); if (e.target.id === "forget") api("forget", {}).then(poll); });
 async function pair(ip) { if (!/^\d{1,3}(\.\d{1,3}){3}$/.test(ip)) return toast("That doesn't look like an address, e.g. 192.168.1.50"); try { await api("pair", { ip }); poll(); } catch (e) { toast(e.message); } }
 function paintDlg() {
+  $("dT").textContent = st.tv ? "Your Frame TVs" : "Connect your Frame";
   let h = "";
   if (st.pairing === "waiting") h = '<div class="wait"><div class="spin"></div><b>Look at your TV</b><p class="note">Press <b>Allow</b> with the remote when it asks whether FrameArt may connect. You only do this once.</p></div>';
-  else if (st.tv) h = `<p>Connected to <b>${esc(st.tv.name)}</b> <span class="note">${esc(st.tv.model)} · ${esc(st.tv.ip)}</span></p><div class="row"><button id="forget">Use a different TV</button></div>`;
   else {
     if (st.pairing && st.pairing !== "ok") h += `<p class="note">${esc(st.pairing)}. Make sure the TV is on and on the same Wi‑Fi, then try again.</p>`;
+    const list = [...(st.tvs || [])];
+    if (st.tv && !list.some(t => t.ip === st.tv.ip)) list.unshift(st.tv);
+    h += list.map(t => {
+      const cur = st.tv && t.ip === st.tv.ip;
+      const btn = cur ? '<span class="cur">✓ Connected</span>' : `<button data-ip="${esc(t.ip)}">${st.tv ? "Switch" : "Connect"}</button>`;
+      return `<div class="tvitem${t.asleep ? " asleep" : ""}"><div><b>${esc(t.name)}</b><span>${t.asleep ? "Not answering: turn it on, then search again" : esc(t.model) + " · " + esc(t.ip)}</span></div>${btn}</div>`;
+    }).join("");
     if (st.scanning) h += '<div class="wait"><div class="spin"></div><p class="note">Looking for Frame TVs on your Wi‑Fi…</p></div>';
-    else if (st.tvs?.length) h += st.tvs.map(t => `<div class="tvitem"><div><b>${esc(t.name)}</b><span>${esc(t.model)} · ${esc(t.ip)}</span></div><button data-ip="${esc(t.ip)}">Connect</button></div>`).join("");
-    else h += '<p class="note">No Frame found yet. Turn the TV on (Art Mode is fine), check this computer is on the same Wi‑Fi, then search again. Guest networks can hide TVs.</p>';
+    else if (!list.length) h += '<p class="note">No Frame found yet. Turn the TV on (Art Mode is fine), check this computer is on the same Wi‑Fi, then search again. Guest networks can hide TVs.</p>';
   }
   $("dBody").innerHTML = h;
 }

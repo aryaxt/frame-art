@@ -184,7 +184,14 @@ def worker():
 def scan():
     S.scanning = True
     try:
-        S.tvs = tvmod.discover()
+        known = S.data.setdefault("known", {})
+        found = tvmod.discover(list(known))
+        for t in found:
+            known[t["ip"]] = t
+        S.save()
+        seen = {t["ip"] for t in found}
+        # TVs found before but not answering now are still listed, marked asleep, so they don't just vanish.
+        S.tvs = found + [dict(t, asleep=True) for ip, t in known.items() if ip not in seen]
     finally:
         S.scanning = False
 
@@ -197,6 +204,7 @@ def pair(ip):
         info = next((t for t in S.tvs if t["ip"] == ip), None) or tvmod._device_info(ip) or {"ip": ip, "name": "Frame TV", "model": ""}
         S.frame = f
         S.data["tv"] = info
+        S.data.setdefault("known", {})[ip] = info
         S.save()
         S.pairing = "ok"
     except Exception as e:
@@ -410,8 +418,7 @@ def main():
     port_file.write_text(json.dumps({"port": port, "key": KEY}))
     threading.Thread(target=server.serve_forever, daemon=True).start()
     threading.Thread(target=worker, daemon=True).start()
-    if not S.data["tv"]:
-        threading.Thread(target=scan, daemon=True).start()
+    threading.Thread(target=scan, daemon=True).start()
     log.info("serving on port %s", port)
     try:
         open_window(f"http://127.0.0.1:{port}/#k={KEY}")

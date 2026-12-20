@@ -102,6 +102,7 @@ select{font-size:16px;min-height:44px;border-radius:8px;border:1px solid var(--l
 .own .oc{display:grid;gap:6px}.own .oc img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:6px;background:#0004}
 .own .oc div{display:flex;gap:6px}.own .oc button{flex:1;border-radius:999px;border:1px solid var(--line);background:none;padding:6px 8px;font-size:13px;min-height:34px}
 .own .oc button.go{background:#d9b86c;border-color:#d9b86c;color:#141210;font-weight:600}
+.tvitem .cur{color:var(--ok);font-weight:600;font-size:14px;padding:0 6px}.tvitem.asleep{opacity:.6}
 .dlg{position:fixed;inset:0;z-index:70;background:#0009;display:none;place-items:center;padding:16px}
 .dlg.open{display:grid}
 .dlg .box{background:var(--card);color:var(--ink);border-radius:14px;max-width:520px;width:100%;padding:26px;box-shadow:0 30px 80px #000a}
