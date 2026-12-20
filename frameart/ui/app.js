@@ -120,7 +120,7 @@ $("lbPick").onclick = () => { const a = view[cur]; setPick(a.id, !picks.has(a.id
 async function setLbMatte() {
   const a = view[cur], s = $("lbStyle").value, c = $("lbCol").value;
   cfg.per[a.id] = { s, c }; saveCfg(); showLb();
-  if (onTv.has(a.id)) { try { await api("matte", { id: a.id, matte: matteOf(a.id) }); toast("Matte changed on the TV"); } catch (e) { toast(e.message); } }
+  if (onTv.has(a.id)) { try { const r = await api("matte", { id: a.id, matte: matteOf(a.id) }); toast(r.result === "redrawn" ? "Matte changed on your TV" : "Matte saved. You'll see it when this painting is on screen."); } catch (e) { toast(e.message); } }
 }
 $("lbStyle").onchange = setLbMatte; $("lbCol").onchange = setLbMatte;
 $("lbAdd").onclick = async () => {

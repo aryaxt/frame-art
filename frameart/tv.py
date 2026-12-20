@@ -174,7 +174,19 @@ class Frame:
         return self._call(go)
 
     def matte(self, content_id, matte):
-        return self._call(lambda a: a.change_matte(content_id, valid_matte(matte)))
+        """Change a picture's matte. The TV saves it but doesn't redraw what's on screen,
+        so if this picture is the one showing, select it again to make the change visible."""
+        m = valid_matte(matte)
+        def go(a):
+            a.change_matte(content_id, m)
+            try:
+                if a.get_current().get("content_id") == content_id:
+                    a.select_image(content_id, category="MY-C0002", show=True)
+                    return "redrawn"
+            except Exception as e:
+                log.warning("matte redraw failed: %s", e)
+            return "saved"
+        return self._call(go)
 
     def slideshow(self, minutes, shuffle):
         return self._call(lambda a: a.set_slideshow_status(duration=int(minutes), type=bool(shuffle), category=2))

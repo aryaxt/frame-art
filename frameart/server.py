@@ -349,7 +349,7 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/show":
             S.frame.show(up[str(b["id"])]); return
         if path == "/api/matte":
-            S.frame.matte(up[str(b["id"])], b.get("matte") or "none"); return
+            return {"result": S.frame.matte(up[str(b["id"])], b.get("matte") or "none")}
         if path == "/api/slideshow":
             S.frame.slideshow(int(b.get("minutes", 0)), bool(b.get("shuffle", True))); return
         if path == "/api/remove":
@@ -364,7 +364,7 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/own/show":
             S.frame.show(own[str(b["cid"])]["cid"]); return
         if path == "/api/own/matte":
-            S.frame.matte(own[str(b["cid"])]["cid"], b.get("matte") or "none"); return
+            return {"result": S.frame.matte(own[str(b["cid"])]["cid"], b.get("matte") or "none")}
         if path == "/api/own/remove":
             cid = own[str(b["cid"])]["cid"]
             S.frame.delete([cid])
