@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Frame Art</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=6">
+<link rel="stylesheet" href="app.css?v=7">
 </head>
 <body>
 <header class="hero" id="hero"><div class="in">
@@ -69,12 +69,13 @@
 </div></div>
 
 <div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dT"><div class="box">
+<button class="ox" id="dClose" aria-label="Close">✕</button>
 <h2 id="dT">Connect your Frame</h2>
 <div id="dBody"></div>
-<div class="row"><button id="dScan">Search again</button><button id="dClose">Close</button></div>
+<div class="row"><button id="dScan">Search again</button></div>
 <details><summary>Enter the TV's address yourself</summary><p class="note">On the TV: Settings › General › Network › Network Status.</p><div class="row"><input id="dIp" placeholder="192.168.1.50" inputmode="decimal"><button id="dIpGo">Connect</button></div></details>
 </div></div>
 <div class="toast" id="toast"></div>
-<script src="app.js?v=7"></script>
+<script src="app.js?v=8"></script>
 </body>
 </html>

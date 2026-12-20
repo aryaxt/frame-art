@@ -209,6 +209,8 @@ addEventListener("keydown", e => { if (e.key === "Escape" && $("own").classList.
 
 function openDlg() { $("dlg").classList.add("open"); paintDlg(); if (!st.scanning) api("scan", {}).then(poll); }
 $("dClose").onclick = () => $("dlg").classList.remove("open");
+$("dlg").addEventListener("click", e => { if (e.target === $("dlg")) $("dlg").classList.remove("open"); });
+addEventListener("keydown", e => { if (e.key === "Escape" && $("dlg").classList.contains("open")) $("dlg").classList.remove("open"); });
 $("dScan").onclick = () => api("scan", {}).then(poll);
 $("tvbtn").onclick = () => st.tv ? (confirmForget()) : openDlg();
 function confirmForget() { openDlg(); }
