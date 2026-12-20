@@ -6,6 +6,14 @@ Public-domain paintings as 4K images for the Samsung Frame TV, plus two ways to 
    https://claude.ai/artifact/WznRH3G8gxGBToBJNdyhv3 (slug `f2ea67fd-8889-4cbe-9374-234932ebe404`, title "Frame TV Art Collection")
 2. **The Frame Art app** (Mac and Windows): a small local app that sends paintings, and your own photos, straight to the TV over Wi‑Fi.
 
+## Every change goes to every platform
+
+Frame Art ships on several platforms: the **gallery artifact**, **Mac**, **Windows**, **iOS** (iPhone, iPad, iPhone Duo) and, later, **Android**. Any change to the catalog, the paintings, where images are hosted, a feature, a wording or the look must be made on all of them in the same piece of work, or listed as a follow-up for each one left out. Before calling a change done, go through this list and say for each platform: updated, not affected, or still to do.
+
+- Catalog and images: one shared source (today GitHub releases; planned: Firebase Storage). Never hardcode the painting list or previews in a single client again; clients load the catalog.
+- UI and wording: the gallery (`gallery/page.html`), the desktop app (`frameart/ui/`) and the mobile apps are separate code, so a change has to be made in each.
+- Branding (colours, fonts, icon) is shared. Change the tokens everywhere at once.
+
 ## Layout
 
 | Path | What it is |
