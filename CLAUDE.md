@@ -34,12 +34,16 @@ Categories (by index): Famous Masterpieces, Oil Paintings, Watercolors, Abstract
 
 - **Public domain only.** The artist died before 1956 (life + 70 years). Sources are Wikimedia Commons, via Wikidata, and museum open-access collections. Never use Samsung Art Store images (licensed).
 - **Fit rule.** Source width ≥ 3000 px and aspect ratio between 1.45 and 2.2. Centre-crop to 16:9, then resize to exactly 3840×2160, JPEG quality 92, no matte. `fetch_paintings.py` enforces this.
+- **Trim stray edges**: run `python3 -I tools/trim_edges.py report <folder> edges.json`, then `fix <folder> edges.json`. Museum scans often include a strip of frame, mount, paper or canvas edge that the centre crop leaves behind. Anything needing more than 10% from a side is listed as "needs review": trim it by hand or drop it.
 - **Validate before adding**: `python3 -I tools/validate_images.py <folder>` must report every file OK (exact size, JPEG, RGB, not blank).
 - **Then look at every image** (contact sheets help) and drop:
   - bad crops (heads or key parts cut off);
   - scans that show a frame, a wall or a page;
   - text or manuscript pages, sketches that are nearly blank, and photos of objects;
-  - duplicates of works already in the collection.
+  - duplicates of works already in the collection (the same print often appears under two titles, e.g. "Great Wave" / "Under the Wave off Kanagawa");
+  - two separate works joined into one image (paired portraits, recto/verso pages, triptychs with white gaps, screens stacked in two rows);
+  - fan paintings, ovals or objects shown on a background, and black-and-white photos of colour paintings.
+- On folding screens, straight vertical lines are usually panel seams, part of the work: don't trim those.
 - New ids continue from the highest existing id. Removed ids are never reused.
 
 ## Publishing a change
