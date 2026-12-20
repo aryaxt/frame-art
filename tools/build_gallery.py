@@ -1,7 +1,7 @@
 """Build the public gallery (the claude.ai artifact) into dist/gallery/.
 
 Usage: python3 -I tools/build_gallery.py
-Reads:  gallery/page.html (template), gallery/upload-prompt.md (copied by "Send to my TV" > Claude Code),
+Reads:  gallery/page.html (template; __PROMPT__ and __ZIPS__ are filled in), gallery/zips.meta.json, gallery/upload-prompt.md (copied by "Send to my TV" > Claude Code),
         gallery/art.json, gallery/previews/<id>.jpg (800x450)
 Writes: dist/gallery/index.html, art.json, p/NN.json
   p/NN.json holds base64 previews for ids (NN*50+1)..(NN*50+50): the artifact's CSP blocks fetching
@@ -24,6 +24,9 @@ def main():
     prompt = (SRC / "upload-prompt.md").read_text().strip()
     page = (SRC / "page.html").read_text()
     assert "__PROMPT__" in page
+    assert "__ZIPS__" in page
+    zips = json.loads((SRC / "zips.meta.json").read_text())
+    page = page.replace("__ZIPS__", json.dumps(zips))
     (OUT / "index.html").write_text(page.replace("__PROMPT__", json.dumps(prompt).replace("</", "<\\/")))
     art = json.loads((SRC / "art.json").read_text())
     shutil.copy(SRC / "art.json", OUT / "art.json")

@@ -93,3 +93,8 @@ Do all of the steps below that apply; skipping one leaves the gallery, app and d
 - Plain, friendly wording for non-technical people. Short text and no jargon.
 - The app is not code-signed yet, so the first launch needs the security-warning steps. Mac: System Settings › Privacy & Security › Open Anyway. Windows: More info › Run anyway.
 - Never delete anything on someone's TV unless they ask.
+
+## Future ideas (not started)
+
+- **Paid app.** People already pay for Frame art: Samsung's Art Store subscription (about $5 a month) and 4K art packs on Etsy. The paintings are public domain, so they can't be exclusive. What people would pay for is the convenience: one-click sending, curation, mattes and your own photos. One model is a few-dollar one-time Mac/Windows app, with the free gallery as the funnel. That would need code signing (Apple Developer, $99 a year) and a payment and licence check.
+- **AI-generated art in a chosen style** (watercolour, oil, abstract, a mood or colour). It could set the product apart, since every image would be unique. But every image costs money to generate, so it needs either a paid tier or a per-image limit. Output must still pass the same rules: exactly 3840×2160, checked by `validate_images.py` and reviewed by eye.
