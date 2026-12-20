@@ -32,8 +32,10 @@ button{cursor:pointer}
 .chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 #cnt{margin-left:auto;color:var(--mute);font-size:14px}
 main{max-width:1240px;margin:0 auto;padding:8px 24px}
-section h2{font-size:34px;margin:40px 0 4px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
-section h2 small{font:500 14px Inter,sans-serif;color:var(--mute)}
+section h2{font:500 13px Inter,sans-serif;margin:34px 0 14px;padding-top:14px;border-top:1px solid var(--line);display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+section:first-child h2{border-top:0;padding-top:0;margin-top:24px}
+section h2 .nm{font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--ink)}
+section h2 small{font:500 13px Inter,sans-serif;color:var(--mute)}
 section h2 .sa{font:500 13px Inter,sans-serif;background:none;border:0;color:var(--gold);padding:6px 4px;text-decoration:underline;text-underline-offset:3px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:26px 22px;margin-top:18px}
 .c{position:relative}
@@ -351,7 +353,7 @@ function render() {
   const html = CATS.map((name, ci) => {
     const items = view.filter(a => a.c === ci);
     if (!items.length) return "";
-    return `<section><h2>${esc(name)} <small>${items.length}</small><button class="sa" data-sa="${ci}">select all</button><button class="sa" data-sn="${ci}">clear</button></h2><div class="grid">${items.map(a =>
+    return `<section><h2>${cat < 0 ? `<span class="nm">${esc(name)}</span>` : ""}<small>${items.length} ${items.length === 1 ? "painting" : "paintings"}</small><button class="sa" data-sa="${ci}">select all</button><button class="sa" data-sn="${ci}">clear</button></h2><div class="grid">${items.map(a =>
       `<div class="c${picks.has(a.f) ? " on" : ""}" data-f="${esc(a.f)}"><button class="im" data-open="${esc(a.f)}" aria-label="View ${esc(a.t)}"><img data-id="${esc(a.id)}" alt="${esc(a.t)} by ${esc(a.a)}"></button><button class="tick" data-tick="${esc(a.f)}" aria-label="Pick ${esc(a.t)}" aria-pressed="${picks.has(a.f)}">✓</button>${cfg.first === a.f ? '<span class="badge">Shows first</span>' : ""}<h3>${esc(a.t)}</h3><p>${esc(a.a)}</p></div>`).join("")}</div></section>`;
   }).join("");
   const filt = [];

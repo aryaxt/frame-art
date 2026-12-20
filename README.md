@@ -1,6 +1,6 @@
 # Frame Art
 
-735 public-domain masterpieces in 4K (3840×2160), cropped to fill a Samsung Frame TV with no matte, plus a small app that sends them to your TV over Wi‑Fi.
+681 public-domain masterpieces in 4K (3840×2160), cropped to fill a Samsung Frame TV with no matte, plus a small app that sends them to your TV over Wi‑Fi.
 
 **Browse and pick:** https://claude.ai/artifact/WznRH3G8gxGBToBJNdyhv3
 

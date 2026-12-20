@@ -20,7 +20,7 @@ from pathlib import Path
 from . import tv as tvmod
 
 log = logging.getLogger("frameart")
-VERSION = "1.2.0"
+VERSION = "1.2.1"
 # Full-size images are fetched from here by artwork id (0001.jpg ...).
 IMAGE_BASE = os.environ.get("FRAMEART_IMAGE_BASE", "https://github.com/aryaxt/frame-art/releases/download/images-v1/")
 

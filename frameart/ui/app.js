@@ -43,7 +43,7 @@ function render() {
   const html = CATS.map((name, ci) => {
     const items = view.filter(a => a.c === ci);
     if (!items.length) return "";
-    return `<section><h2>${esc(name)} <small>${items.length}</small><button class="sa" data-sa="${ci}">select all</button><button class="sa" data-sn="${ci}">clear</button></h2><div class="grid">${items.map(card).join("")}</div></section>`;
+    return `<section><h2>${cat < 0 ? `<span class="nm">${esc(name)}</span>` : ""}<small>${items.length} ${items.length === 1 ? "painting" : "paintings"}</small><button class="sa" data-sa="${ci}">select all</button><button class="sa" data-sn="${ci}">clear</button></h2><div class="grid">${items.map(card).join("")}</div></section>`;
   }).join("");
   $("main").innerHTML = html || '<p class="empty">Nothing matches. Try another search or filter.</p>';
   $("cnt").textContent = `${view.length} shown`;
@@ -186,7 +186,7 @@ async function sendOwn(files) {
   }
   $("oProg").textContent = ok ? `Done. ${ok} photo${ok > 1 ? "s" : ""} added${ok ? ", and the first is on your TV now" : ""}.` : "Nothing was sent.";
 }
-$("ownBtn").onclick = openOwn;
+$("ownBtn").onclick = openOwn; $("ownBtn2").onclick = openOwn;
 $("oX").onclick = closeOwn;
 $("own").addEventListener("click", async e => {
   if (e.target === $("own")) return closeOwn();

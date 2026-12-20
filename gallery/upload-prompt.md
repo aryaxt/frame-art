@@ -1,6 +1,6 @@
 Help me upload art to my Samsung Frame TV over Wi-Fi. Work step by step, tell me what you're doing, and stop to ask me if anything is unclear.
 
-**The art:** 735 public-domain paintings, 3840x2160 JPEGs with no matte, in this GitHub release:
+**The art:** 681 public-domain paintings, 3840x2160 JPEGs with no matte, in this GitHub release:
 https://github.com/aryaxt/frame-art/releases/tag/images-v1
 
 Release files (download URL: `https://github.com/aryaxt/frame-art/releases/download/images-v1/<file>`):
