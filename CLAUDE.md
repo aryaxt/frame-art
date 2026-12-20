@@ -1,0 +1,95 @@
+# Frame Art
+
+Public-domain paintings as 4K images for the Samsung Frame TV, plus two ways to use them:
+
+1. **The gallery**: a public claude.ai artifact where anyone can browse, download, or get the app.
+   https://claude.ai/artifact/WznRH3G8gxGBToBJNdyhv3 (slug `f2ea67fd-8889-4cbe-9374-234932ebe404`, title "Frame TV Art Collection")
+2. **The Frame Art app** (Mac and Windows): a small local app that sends paintings, and your own photos, straight to the TV over Wi‑Fi.
+
+## Layout
+
+| Path | What it is |
+|---|---|
+| `frameart/server.py` | The app: local web server on 127.0.0.1 (ports 47810–47819), per-launch key, job queue, own-photo upload. Opens a native window with pywebview. |
+| `frameart/tv.py` | Talking to the TV: discovery, pairing, upload, show, matte, slideshow, delete. |
+| `frameart/ui/` | The app's page (`index.html`, `app.js`, `app.css`), `art.json`, and previews `t/<id>.jpg` (560×315). |
+| `gallery/page.html` | The gallery page template. `__PROMPT__` is replaced with `upload-prompt.md` at build time. |
+| `gallery/upload-prompt.md` | Instructions copied by the gallery's "Use Claude Code?" option, for people who send art with an AI assistant. |
+| `gallery/art.json`, `gallery/previews/` | The gallery's painting list (it has a `z` zip index field) and 800×450 previews. |
+| `tools/build_gallery.py` | Builds `dist/gallery/` (index.html, art.json, `p/NN.json` preview bundles). |
+| `tools/fetch_paintings.py` | Downloads candidates from Wikimedia Commons, applies the fit rule, writes 3840×2160 JPEGs. |
+| `tools/validate_images.py` | Checks images before they're added. Run it on every new batch. |
+| `FrameArt.spec`, `.github/workflows/build-app.yml` | The app build (PyInstaller) and the GitHub Action that makes the downloads. |
+
+`art.json` entries: `id` ("0001"…, 4 digits, never reused), `a` artist, `t` title, `c` category index, `f` file path `Category/Artist - Title.jpg`.
+Categories (by index): Famous Masterpieces, Oil Paintings, Watercolors, Abstract & Modern, Japanese Woodblock.
+
+## Where things are hosted
+
+- **Full-size images**: GitHub release `images-v1` on aryaxt/frame-art. Each painting is `<id>.jpg`, plus category zips (`Oil-Paintings-part-01-of-09.zip` …) and `art.json`. URL pattern: `https://github.com/aryaxt/frame-art/releases/download/images-v1/<file>`.
+- **App downloads**: release `app-v1`: `Frame-Art-Mac-Apple-chip.dmg`, `Frame-Art-Mac-Intel.dmg`, `Frame-Art-Windows.exe`. The gallery links to these exact names, so keep them stable and replace the files in place (`--clobber`).
+- **The gallery**: the claude.ai artifact above. It is **public**: every publish needs `shared_live: "public"` and `artifact_title: "Frame TV Art Collection"`.
+
+## Rules for adding paintings
+
+- **Public domain only.** The artist died before 1956 (life + 70 years). Sources are Wikimedia Commons, via Wikidata, and museum open-access collections. Never use Samsung Art Store images (licensed).
+- **Fit rule.** Source width ≥ 3000 px and aspect ratio between 1.45 and 2.2. Centre-crop to 16:9, then resize to exactly 3840×2160, JPEG quality 92, no matte. `fetch_paintings.py` enforces this.
+- **Validate before adding**: `python3 -I tools/validate_images.py <folder>` must report every file OK (exact size, JPEG, RGB, not blank).
+- **Then look at every image** (contact sheets help) and drop:
+  - bad crops (heads or key parts cut off);
+  - scans that show a frame, a wall or a page;
+  - text or manuscript pages, sketches that are nearly blank, and photos of objects;
+  - duplicates of works already in the collection.
+- New ids continue from the highest existing id. Removed ids are never reused.
+
+## Publishing a change
+
+Do all of the steps below that apply; skipping one leaves the gallery, app and downloads out of step.
+
+- **New or removed paintings**:
+  1. Add the JPEGs to the `images-v1` release (`gh release upload images-v1 <id>.jpg …`) and rebuild the affected zips.
+  2. Update `gallery/art.json` (with `z`) and `frameart/ui/art.json`.
+  3. Add previews: `gallery/previews/<id>.jpg` at 800×450 and `frameart/ui/t/<id>.jpg` at 560×315.
+  4. Update the count in `gallery/upload-prompt.md`, `README.md` and the release notes.
+  5. Rebuild the gallery and the app.
+- **Gallery change**:
+  1. Edit `gallery/page.html`, then run `python3 -I tools/build_gallery.py`.
+  2. Publish `dist/gallery/` to the artifact with the claude-artifacts tools: `publish_files`, patch mode, with only the changed files listed.
+- **App change**:
+  1. Edit `frameart/`.
+  2. Bump `VERSION` in `server.py` and `CFBundleShortVersionString` in `FrameArt.spec`.
+  3. Bump the `?v=` on `app.css` and `app.js` in `ui/index.html`, or the app window keeps showing the old page.
+  4. Push, then run `gh workflow run build-app.yml -f release=app-v1`.
+  5. Download the new dmg and test it before telling anyone it's out.
+- **UI that exists in both**: the gallery (`gallery/page.html`) and the app (`frameart/ui/`) are separate pages. A UI change that should appear in both has to be made in both.
+
+## Running and testing the app
+
+- From source: `pip install -r requirements.txt`, then `python -m frameart.server`. Set `FRAMEART_NO_BROWSER=1` for no window: it prints the URL with the key.
+- The API needs the `X-Key` header. Use `/api/state`, `/api/scan`, `/api/pair`, `/api/add`, `/api/show`, `/api/matte`, `/api/own/upload?name=&fit=fill|fit&show=1` (raw body), and `/api/own/show|remove`.
+- State lives in `~/Library/Application Support/Frame Art/` (Windows: `%APPDATA%\Frame Art`): `state.json` (TV, uploaded ids per TV IP, known TVs, own photos), `frameart.log`, the image cache, and `own/` previews.
+- Always confirm on the real TV with `get_current()` rather than trusting a toast.
+- **Clean up after tests**: remove test photos you uploaded, and put a painting back on screen.
+
+## Samsung Frame TV quirks (samsungtvws)
+
+- Uses port 8002 (secure WebSocket). The first connection from a new client name makes the TV ask the user to press **Allow** with the remote.
+- Uploading a file is two-stage: a WebSocket message, then the TV opens a separate raw socket for the bytes. This is why a web page can't upload; only a local app can.
+- `select_image(content_id, category="MY-C0002", show=True)`: without `category`, the TV doesn't switch.
+- Matte ids are `style_colour`, e.g. `modern_warm`, or `none`.
+- My Photos shows an upload date, not a title. There's no field for a painting's name.
+- **Discovery**: SSDP sent several times, plus a /24 scan of ports 8001 and 8002, plus TVs seen before. A TV counts as a Frame if `http://<ip>:8001/api/v2/` reports `FrameTVSupport: true`. A TV that is fully off doesn't answer; Art Mode is fine.
+- The TV handles one art request at a time, so `Frame` serialises calls with a lock.
+
+## Gallery (artifact) constraints
+
+- The artifact's CSP blocks fetching from other sites, so previews ship inside it as `p/NN.json`: base64 JPEGs for ids NN×50+1 … NN×50+50, lazy-loaded with retries. Links that navigate to GitHub are fine.
+- Visitor selections ("picks") live in each visitor's own browser (localStorage), not on a server.
+- The page detects the visitor's machine (Mac Apple chip, Mac Intel, Windows, phone) to pick the right download. Phones get the "download, then SmartThings" path.
+- Keep it mobile-friendly: check at 375 px wide (one-row bottom bar, sideways-scrolling filters, swipe in the viewer).
+
+## Style
+
+- Plain, friendly wording for non-technical people. Short text and no jargon.
+- The app is not code-signed yet, so the first launch needs the security-warning steps. Mac: System Settings › Privacy & Security › Open Anyway. Windows: More info › Run anyway.
+- Never delete anything on someone's TV unless they ask.

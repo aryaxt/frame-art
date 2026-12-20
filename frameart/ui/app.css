@@ -29,13 +29,19 @@ section h2{font-size:34px;margin:40px 0 4px;display:flex;align-items:baseline;ga
 section h2 small{font:500 14px Inter,sans-serif;color:var(--mute)}
 .sa{font:500 13px Inter,sans-serif;background:none;border:0;color:var(--gold);padding:6px 4px;text-decoration:underline;text-underline-offset:3px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:26px 22px;margin-top:18px}
-.c{position:relative}
+.c{position:relative;container-type:inline-size}
 .c .im{display:block;width:100%;aspect-ratio:16/9;border:0;padding:0;background:var(--wall);border-radius:3px;overflow:hidden;box-shadow:0 10px 24px -12px #0009;outline:3px solid transparent;outline-offset:3px}
 .c .im img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s}
 .c .im:hover img{transform:scale(1.03)}
 .c.on .im{outline-color:var(--gold)}
 .tick{position:absolute;top:8px;left:8px;width:36px;height:36px;border-radius:50%;border:2px solid #fff;background:#0006;display:grid;place-items:center;color:transparent;font-size:18px;line-height:1}
 .c.on .tick{background:var(--gold);border-color:var(--gold);color:#141210}
+.c .qs{position:absolute;left:50%;top:calc(100cqw * 9 / 32);transform:translate(-50%,-50%) scale(.96);opacity:0;pointer-events:none;border:0;border-radius:999px;background:#d9b86c;color:#141210;font-weight:600;font-size:14px;padding:10px 18px;min-height:42px;box-shadow:0 8px 24px #0008;transition:opacity .15s,transform .15s}
+.c:hover .qs,.c .qs:focus-visible{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}
+@media(hover:none){.c .qs{display:none}}
+.bar.empty{display:none}
+.tip{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:25;display:flex;align-items:center;gap:12px;background:#201d19f2;border:1px solid #4a443c;border-radius:999px;padding:8px 8px 8px 18px;color:#e8e2d6;font-size:14px;box-shadow:0 12px 30px #0009;max-width:calc(100% - 32px)}
+.tip b{color:#d9b86c;font-weight:600}.tip button{width:32px;height:32px;border-radius:50%;border:1px solid #4a443c;background:none;color:#cfc6b4;flex:none}
 .badge{position:absolute;top:10px;right:10px;background:#141210d9;color:#9fe09f;font-size:12px;border-radius:999px;padding:4px 10px}
 .c h3{font:500 19px/1.2 "Cormorant Garamond",serif;margin:10px 0 2px}
 .c p{margin:0;color:var(--mute);font-size:13px}

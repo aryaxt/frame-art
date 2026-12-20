@@ -49,7 +49,7 @@ function render() {
   $("cnt").textContent = `${view.length} shown`;
   bar();
 }
-const card = a => `<div class="c${picks.has(a.id) ? " on" : ""}" data-id="${a.id}"><button class="im" data-open="${a.id}" aria-label="View ${esc(a.t)}"><img loading="lazy" decoding="async" src="t/${a.id}.jpg" alt="${esc(a.t)} by ${esc(a.a)}"></button><button class="tick" data-tick="${a.id}" aria-label="Select ${esc(a.t)}" aria-pressed="${picks.has(a.id)}" title="Select"></button>${onTv.has(a.id) ? '<span class="badge">On TV</span>' : ""}<h3>${esc(a.t)}</h3><p>${esc(a.a)}</p></div>`;
+const card = a => `<div class="c${picks.has(a.id) ? " on" : ""}" data-id="${a.id}"><button class="im" data-open="${a.id}" aria-label="View ${esc(a.t)}"><img loading="lazy" decoding="async" src="t/${a.id}.jpg" alt="${esc(a.t)} by ${esc(a.a)}"></button><button class="tick" data-tick="${a.id}" aria-label="Select ${esc(a.t)}" aria-pressed="${picks.has(a.id)}" title="Select"></button><button class="qs" data-qs="${a.id}" aria-label="Show ${esc(a.t)} on TV">▶ Show on TV</button>${onTv.has(a.id) ? '<span class="badge">On TV</span>' : ""}<h3>${esc(a.t)}</h3><p>${esc(a.a)}</p></div>`;
 
 function setPick(id, on) {
   on ? picks.add(id) : picks.delete(id); savePicks(); bar();
@@ -63,10 +63,24 @@ function bar() {
   $("addPicked").hidden = !n && !!st.tv;
   $("addPicked").textContent = !st.tv ? "Connect TV to add" : fresh ? `Add ${fresh} to TV` : (n ? "All selected are on TV" : "Select paintings to add");
   $("addPicked").disabled = !!st.tv && !fresh;
+  // The bar appears only when there's something in it: a selection, or a send in progress.
+  document.querySelector(".bar").classList.toggle("empty", !n && !st.job?.running);
 }
+async function showNow(id) {
+  if (!st.tv) return openDlg();
+  const a = art.find(x => x.id === id);
+  try {
+    toast(onTv.has(id) ? "Switching your TV…" : `Sending “${a.t}”. It appears on your TV in a few seconds.`);
+    if (onTv.has(id)) { await api("show", { id }); toast("Now showing on your TV"); }
+    else { await api("add", { items: [{ id, matte: matteOf(id), show: true }] }); poll(); }
+  } catch (e) { toast(e.message); }
+}
+if (!store("tipSeen", false)) $("tip").hidden = false;
+$("tipX").onclick = () => { $("tip").hidden = true; put("tipSeen", true); };
 
 $("main").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.qs) { showNow(b.dataset.qs); $("tip").hidden = true; put("tipSeen", true); return; }
   if (b.dataset.tick) setPick(b.dataset.tick, !picks.has(b.dataset.tick));
   else if (b.dataset.open) openLb(view.findIndex(a => a.id === b.dataset.open));
   else if (b.dataset.sa || b.dataset.sn) {

@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Frame TV Art Collection</title>
+<meta name="claude:search" content="A gallery of about 800 public-domain masterpieces prepared as 4K images for the Samsung Frame TV's Art Mode. Browse, search and filter oil paintings, watercolors, abstract art and Japanese woodblock prints, view any work large, tick favorites, and copy a ready-made prompt for an AI assistant that uploads the picks to the TV. Dark museum-wall look with a large featured painting.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3efe7,#141210);--wall:light-dark(#e9e3d7,#1c1916);--ink:light-dark(#1d1a16,#efe9de);--mute:light-dark(#6d665b,#9d9587);--line:light-dark(#d6cebf,#2d2924);--gold:light-dark(#9a7426,#d9b86c);--card:light-dark(#fffdf8,#201d19)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:96px}
+h1,h2,.serif{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.hero{position:relative;min-height:min(60vh,580px);display:grid;align-items:end;background:#0d0c0b center/cover no-repeat;color:#f6f1e7;isolation:isolate}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0000 35%,#0b0a09d9 100%);z-index:-1}
+.hero .in{max-width:1240px;margin:0 auto;width:100%;padding:0 24px 32px}
+.hero h1{font-size:clamp(38px,5.2vw,64px);line-height:1.02;margin:0 0 10px;letter-spacing:-.01em}
+.hero p{margin:0;max-width:640px;color:#e2dacb;font-size:17px}
+.hero .cap{position:absolute;right:24px;bottom:20px;font-size:13px;color:#cfc6b4;font-style:italic;font-family:"Cormorant Garamond",serif;font-size:16px}
+.stats{display:flex;flex-wrap:wrap;gap:28px;margin-top:22px}
+.stats b{display:block;font:500 30px/1 "Cormorant Garamond",serif;color:#fff}
+.stats span{font-size:13px;color:#cfc6b4}
+.tools{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.tools .in{max-width:1240px;margin:0 auto;padding:12px 24px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#q{flex:1 1 220px;max-width:340px;font-size:16px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:10px 16px;min-height:44px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;min-height:40px;font-size:14px;white-space:nowrap}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#cnt{margin-left:auto;color:var(--mute);font-size:14px}
+main{max-width:1240px;margin:0 auto;padding:8px 24px}
+section h2{font-size:34px;margin:40px 0 4px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+section h2 small{font:500 14px Inter,sans-serif;color:var(--mute)}
+section h2 .sa{font:500 13px Inter,sans-serif;background:none;border:0;color:var(--gold);padding:6px 4px;text-decoration:underline;text-underline-offset:3px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:26px 22px;margin-top:18px}
+.c{position:relative}
+.c .im{display:block;width:100%;aspect-ratio:16/9;border:0;padding:0;background:var(--wall);border-radius:3px;overflow:hidden;box-shadow:0 10px 24px -12px #0009;outline:3px solid transparent;outline-offset:3px;transition:outline-color .15s}
+.c .im img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s}
+.c .im:hover img{transform:scale(1.03)}
+.c.on .im{outline-color:var(--gold)}
+.tick{position:absolute;top:8px;left:8px;width:36px;height:36px;border-radius:50%;border:2px solid #fff;background:#0006;display:grid;place-items:center;color:transparent;font-size:18px;line-height:1}
+.c.on .tick{background:var(--gold);border-color:var(--gold);color:#141210}
+.c h3{font:500 19px/1.2 "Cormorant Garamond",serif;margin:10px 0 2px}
+.c p{margin:0;color:var(--mute);font-size:13px}
+.empty{color:var(--mute);padding:60px 0;text-align:center}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#141210f2;color:#efe9de;border-top:1px solid #2d2924}
+.bar .in{max-width:1240px;margin:0 auto;padding:12px 24px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.bar .n{font:500 22px "Cormorant Garamond",serif;margin-right:auto}
+.bar button,.bar a{border-radius:999px;padding:10px 18px;min-height:44px;border:1px solid #4a443c;background:none;color:#efe9de;text-decoration:none;font-size:14px;display:inline-flex;align-items:center}
+.bar .pri{background:#d9b86c;border-color:#d9b86c;color:#141210;font-weight:600}
+.cta.app2{gap:12px;padding:10px 24px 10px 18px;line-height:1.15}.cta.app2 .ic{font-size:20px}.cta.app2 b{display:block;font-size:17px}.cta.app2 small{display:block;font-size:12.5px;font-weight:500;opacity:.75;margin-top:2px}
+.ctasub{display:block;margin-top:8px;font-size:13px;color:#cfc6b4}
+.ga .box{max-width:500px}.ga .x{position:absolute;top:14px;right:14px;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--ink);font-size:14px}
+.ga .why b{color:var(--ink)}
+.ga .get{display:flex;justify-content:center;align-items:center;gap:8px;border-radius:999px;padding:14px 22px;min-height:52px;background:#d9b86c;color:#141210;font-weight:600;font-size:16px;text-decoration:none}
+.ga .others{text-align:center;font-size:13px;color:var(--mute);margin:8px 0 0}.ga .others a{color:var(--gold);margin:0 6px}
+.ga .flow{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;align-items:center;margin:18px 0 6px;font-size:14px}.ga .flow span{border:1px solid var(--line);border-radius:999px;padding:4px 12px}.ga .flow i{color:var(--mute);font-style:normal}
+.ga .first{text-align:center;font-size:12px;color:var(--mute);margin:6px 0 0}
+.ga .phone{background:#2a2418;border:1px solid #5a4a2a;border-radius:10px;padding:12px 14px;font-size:14px;margin:0}
+.ga .alts{border-top:1px solid var(--line);margin-top:18px;padding-top:12px;display:grid;gap:4px}
+.ga .alts button{background:none;border:0;text-align:left;color:var(--mute);font-size:13px;padding:6px 0;cursor:pointer}.ga .alts b{color:var(--ink)}.ga .alts button:hover b{color:var(--gold)}
+.sd{position:fixed;inset:0;z-index:65;background:#000a;display:none;place-items:center;padding:16px;overflow-y:auto}
+.sd.open{display:grid}
+.sd .box{background:var(--card,#201d19);color:var(--ink);border-radius:16px;max-width:560px;width:100%;padding:28px;box-shadow:0 30px 80px #000c;position:relative}
+.sd .ok{display:flex;align-items:center;gap:10px;color:#5fb35f;font-weight:600;font-size:14px;margin:0 0 6px}
+.sd .ok i{width:22px;height:22px;border-radius:50%;background:#5fb35f;color:#141210;display:grid;place-items:center;font-style:normal;font-size:13px}
+.sd .ok.bad{color:#e0675a}.sd .ok.bad i{background:#e0675a}
+.sd h2{font:500 32px/1.1 "Cormorant Garamond",Georgia,serif;margin:0 0 8px}
+.sd .why{color:var(--mute);margin:0 0 16px;font-size:15px}
+.sd .sum{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.sd .sum span{border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:13px}
+.sd ol{list-style:none;padding:0;margin:0 0 18px;display:grid;gap:12px;counter-reset:s}
+.sd li{display:grid;grid-template-columns:32px 1fr;gap:12px;align-items:start;counter-increment:s}
+.sd li::before{content:counter(s);width:32px;height:32px;border-radius:50%;background:#d9b86c;color:#141210;display:grid;place-items:center;font-weight:600}
+.sd li b{display:block}
+.sd li span{color:var(--mute);font-size:14px}
+.sd kbd{font:12px ui-monospace,monospace;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 6px}
+.sd textarea{width:100%;height:120px;font:12px ui-monospace,monospace;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:10px;margin:0 0 14px}
+.sd .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sd .row button,.sd .row a{border-radius:999px;padding:10px 18px;min-height:44px;font-size:14px;border:1px solid var(--line);background:none;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center}
+.sd .row .go{background:#d9b86c;border-color:#d9b86c;color:#141210;font-weight:600;margin-left:auto}
+.sd .alt{margin:16px 0 0;padding-top:14px;border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
+.sd .alt a{color:var(--gold,#d9b86c)}
+.back{float:right;margin-top:6px;font:500 14px Inter,sans-serif;background:none;border:1px solid var(--line);border-radius:999px;color:var(--ink);padding:8px 14px;min-height:40px;cursor:pointer}
+.c .im img:not([src]){visibility:hidden}
+.c .im:has(img:not([src])){background:linear-gradient(100deg,#0000 30%,#ffffff0d 50%,#0000 70%) var(--wall,#1c1916);background-size:200% 100%;animation:shim 1.6s linear infinite}
+@media(prefers-reduced-motion:reduce){.c .im{animation:none!important}}
+@keyframes shim{to{background-position:-200% 0}}
+.ctl a.dl{text-decoration:none;display:inline-flex;align-items:center}
+.dlh{font:500 22px "Cormorant Garamond",Georgia,serif;margin:18px 0 4px}
+.dll{max-height:min(300px,40vh);overflow-y:auto;border:1px solid var(--line);border-radius:10px;margin:0 0 6px}
+.dll div{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--line)}
+.dll div:last-child{border-bottom:0}
+.dll span{flex:1;min-width:0;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dll small{color:var(--mute)}
+.dll a,.dlz a{border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:13px;color:var(--ink);text-decoration:none;white-space:nowrap;min-height:36px;display:inline-flex;align-items:center}
+.dll a.done{opacity:.55}
+.dll a.done::before{content:"✓ "}
+.dlz{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.dlz a small{color:var(--mute);margin-left:6px}
+.fbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:space-between;margin:18px 0 0;padding:10px 10px 10px 16px;border:1px solid var(--gold);border-radius:12px;font-size:14px}
+.fbar button{border-radius:999px;padding:8px 14px;min-height:40px;border:0;background:var(--gold);color:#141210;font-weight:600;cursor:pointer}
+.empty .big{margin-top:12px}
+#mine.on{background:var(--gold);border-color:var(--gold);color:#141210}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#efe9de;color:#141210;padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:40}
+.toast.show{opacity:1}
+.lb{position:fixed;inset:0;z-index:50;background:#0b0a09f5;display:none;flex-direction:column;color:#efe9de}
+.lb.open{display:flex}
+.lb .stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px 70px 0;min-height:0}
+.mtag{font:500 13px Inter,sans-serif;color:#cfc6b4;background:#1c1916;border:1px solid #4a443c;border-radius:999px;padding:5px 12px;display:flex;align-items:center;gap:8px}
+.mtag i{width:12px;height:12px;border-radius:3px;background:var(--mc);border:1px solid #fff4;flex:none}
+.mtag[hidden]{display:none}
+.lb .stage:has(.mtag:not([hidden])) img{max-height:calc(100vh - 270px)}
+.lb img{max-width:100%;max-height:calc(100vh - 220px);display:block;box-shadow:0 20px 60px #000}
+.lb .meta{max-width:1240px;margin:0 auto;width:100%;padding:16px 24px 22px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.lb h3{font:500 28px/1.1 "Cormorant Garamond",serif;margin:0}
+.lb .meta p{margin:2px 0 0;color:#a59d8f;font-size:14px}
+.lb .meta div{margin-right:auto}
+.lb .nav{position:absolute;top:50%;transform:translateY(-50%);width:48px;height:48px;border-radius:50%;border:1px solid #4a443c;background:#141210b3;color:#efe9de;font-size:22px}
+.lb .prev{left:12px}.lb .next{right:12px}
+.lb .x{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:50%;border:1px solid #4a443c;background:#141210b3;color:#efe9de;font-size:20px}
+.lb .pick{border-radius:999px;padding:10px 18px;min-height:44px;border:1px solid #d9b86c;background:none;color:#d9b86c}
+.lb .pick.on{background:#d9b86c;color:#141210}
+.how{max-width:1240px;margin:56px auto 0;padding:28px 24px;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:24px}
+.how .lead{grid-column:1/-1;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:24px}
+.how .lead h2{font-size:34px;margin:0 0 6px}.how .lead p{max-width:720px;font-size:16px;color:var(--ink)}
+.big{margin-top:16px;border-radius:999px;padding:12px 22px;min-height:48px;border:0;background:var(--gold);color:#141210;font-weight:600;font-size:16px}
+.cta{display:inline-flex;margin-top:18px;border-radius:999px;padding:12px 22px;min-height:48px;align-items:center;background:#d9b86c;color:#141210;font-weight:600;text-decoration:none}
+
+.set{display:flex;flex-wrap:wrap;gap:16px 22px;align-items:end;margin:16px 0 4px}
+.set label{display:grid;gap:6px;font-size:13px;color:var(--mute)}
+.set select,.lb select{font-size:16px;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px}
+.set .chk{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--ink);min-height:44px}.set .chk input{width:20px;height:20px;accent-color:var(--gold)}
+.swl{display:grid;gap:6px;font-size:13px;color:var(--mute)}
+.sws{display:flex;flex-wrap:wrap;gap:6px;max-width:420px}
+.sw{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);background:var(--c);padding:0}
+.sw.on{outline:2px solid var(--gold);outline-offset:2px}
+.sw:disabled{opacity:.3;cursor:default}
+.first{font-size:14px;color:var(--mute);margin:8px 0 0}
+.mat{display:grid;place-items:center;max-width:100%;max-height:100%;background:var(--mc,transparent);transition:padding .2s,background .2s}
+.mat.sb{box-shadow:inset 0 0 0 1px #0003,inset 6px 8px 18px #0006}
+.mat img{box-shadow:none}
+.mat.has img{box-shadow:0 1px 4px #0006}
+.lb .ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.lb select{background:#1c1916;color:#efe9de;border-color:#4a443c}
+.lb .fst{border-radius:999px;padding:10px 16px;min-height:44px;border:1px solid #4a443c;background:none;color:#efe9de}
+.lb .fst.on{border-color:#d9b86c;color:#d9b86c}
+.badge{position:absolute;top:8px;right:8px;background:#141210cc;color:#d9b86c;font-size:12px;border-radius:999px;padding:4px 10px}
+
+.guide{position:fixed;inset:0;z-index:60;background:var(--bg);overflow-y:auto;display:none}
+.guide.open{display:block}
+.gin{max-width:980px;margin:0 auto;padding:28px 24px 80px}
+.gx{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:10px 16px;min-height:44px}
+.guide h1{font-size:clamp(36px,5vw,56px);line-height:1.05;margin:28px 0 8px}
+.gsub{color:var(--mute);font-size:18px;margin:0 0 30px}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:22px}
+.steps li{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr);gap:28px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:22px}
+.ill svg{width:100%;height:auto;display:block;color:var(--ink)}
+.num{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--gold);color:#141210;font-weight:600}
+.steps h3{font:500 28px/1.15 "Cormorant Garamond",serif;margin:10px 0 6px}
+.steps p{margin:0;color:var(--mute);max-width:520px}.steps a,.faq a{color:var(--gold)}
+.gcta{display:flex;flex-wrap:wrap;gap:12px;margin:30px 0 10px}
+.big.ghost{background:none;border:1px solid var(--gold);color:var(--gold)}
+.guide h2{font-size:34px;margin:46px 0 12px}
+.faq details{border-top:1px solid var(--line);padding:14px 0}
+.faq summary{cursor:pointer;font-size:17px;font-weight:500;min-height:28px}
+.faq p{color:var(--mute);margin:10px 0 0;max-width:720px}
+.hl{color:#f6f1e7;text-decoration:underline;text-underline-offset:3px;margin-left:16px;font-size:15px}
+@media(max-width:700px){.steps li{grid-template-columns:1fr;gap:14px}}
+.how.app{border-top:0;margin-top:40px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.app .opt{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:24px;display:flex;flex-direction:column;gap:10px}
+.app .opt h3{font:500 28px "Cormorant Garamond",serif;margin:0;color:var(--ink)}
+.app .opt p{font-size:15px}.app .opt p b{color:var(--ink)}
+.app .tag{align-self:flex-start;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold);border-radius:999px;padding:3px 10px}
+.app .mini{margin:4px 0 0;padding-left:20px;color:var(--mute);font-size:14px;display:grid;gap:6px}.app .mini b{color:var(--ink)}
+.app .fine{font-size:13px;margin-top:auto}
+.app .get{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;border-radius:999px;padding:12px 22px;min-height:48px;background:#d9b86c;color:#141210!important;font-weight:600;text-decoration:none}
+.app .others{font-size:13px;color:var(--mute)}.app .others a{margin-right:12px}
+.app .lead{order:-2}.app .phone{order:-1;grid-column:1/-1;margin:0;background:#2a2418;border:1px solid #5a4a2a;border-radius:6px;padding:14px 18px;color:var(--ink);font-size:15px}
+.gapp{background:#2a2418;border:1px solid #5a4a2a;border-radius:6px;padding:14px 18px;margin:12px 0 18px;font-size:15px}.gapp a{color:var(--gold)}
+.how h4{font:500 22px "Cormorant Garamond",serif;margin:0 0 6px}
+.how p{margin:0;color:var(--mute);font-size:14px}
+.how a{color:var(--gold)}
+@media(max-width:600px){.hero .cap{display:none}.lb .stage{padding:56px 8px 0}.lb .nav{top:34%;width:40px;height:40px;font-size:20px}#cnt{display:none}
+.hero{min-height:0}.hero .in{padding:96px 18px 22px}.hero h1{font-size:36px}.hero p{font-size:15px}.hero .stats{display:none}.cta.app2{margin-top:14px}
+.tools .in{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:10px 16px}.tools .in::-webkit-scrollbar{display:none}#q{flex:0 0 190px;min-width:0}
+.bar .in{flex-wrap:nowrap;gap:6px;padding:10px 12px}.bar .n{font-size:18px;white-space:nowrap}.tools .chip{flex-shrink:0}#copyList{display:none}.bar button,.bar a{padding:8px 12px;min-height:40px;font-size:13px;white-space:nowrap}
+.ga.phone .flow,.ga.phone #gaWarn{display:none}.ga.phone #gaDl{background:#d9b86c;color:#141210;border-radius:999px;padding:12px 16px;text-align:center}.ga.phone #gaDl b{color:#141210}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="hero" id="hero"><div class="in">
+<h1>The Frame Collection</h1>
+<p>Public-domain masterpieces at 3840×2160 with no mat, made for the Samsung Frame's Art Mode. Pick the ones you love and send them straight to your TV with the free app.</p>
+<a class="cta app2" href="#app"><span class="ic">⬇</span><span><b>Get the free app</b><small>Send art straight to your TV · Mac &amp; Windows</small></span></a><a class="hl" href="#how">How it works</a>
+<div class="stats"><div><b id="sTotal">–</b><span>works</span></div><div><b id="sArt">–</b><span>artists</span></div><div><b>4K</b><span>16:9, no mat</span></div></div>
+</div><div class="cap" id="heroCap"></div></header>
+
+<div class="tools"><div class="in">
+<input id="q" type="search" placeholder="Search artist or title" aria-label="Search artist or title">
+<div id="chips" style="display:contents"></div>
+<button class="chip" id="mine" aria-pressed="false">★ My picks</button>
+<span id="cnt"></span>
+</div></div>
+
+<main id="main"><p class="empty">Loading the collection…</p></main>
+
+<div class="how" id="send">
+<div class="lead"><button class="sa back" id="backTop">↑ Back to the paintings</button><h2>Or: let an AI assistant send them</h2><p>For people who use an AI coding assistant. This page prepares the upload; an assistant on your computer does the sending. It needs an assistant that can run commands on your computer, such as <b>Claude Code</b>, and a computer on the same Wi‑Fi as the TV.</p><div class="set">
+<label>Matte for all<select id="dStyle"><option value="none">No matte</option><option value="modernthin">Modern thin</option><option value="modern">Modern</option><option value="modernwide">Modern wide</option><option value="flexible">Flexible</option><option value="shadowbox">Shadowbox</option></select></label>
+<div class="swl"><span>Matte colour</span><div class="sws" id="dCols"><button class="sw" data-col="black" style="--c:#222221" aria-label="black" title="black"></button><button class="sw" data-col="neutral" style="--c:#898886" aria-label="neutral" title="neutral"></button><button class="sw" data-col="antique" style="--c:#e0dbd2" aria-label="antique" title="antique"></button><button class="sw" data-col="warm" style="--c:#e7e7df" aria-label="warm" title="warm"></button><button class="sw" data-col="polar" style="--c:#e8e6e7" aria-label="polar" title="polar"></button><button class="sw" data-col="sand" style="--c:#a49171" aria-label="sand" title="sand"></button><button class="sw" data-col="seafoam" style="--c:#5a6865" aria-label="seafoam" title="seafoam"></button><button class="sw" data-col="sage" style="--c:#aab08d" aria-label="sage" title="sage"></button><button class="sw" data-col="burgandy" style="--c:#62272e" aria-label="burgandy" title="burgandy"></button><button class="sw" data-col="navy" style="--c:#27354a" aria-label="navy" title="navy"></button><button class="sw" data-col="apricot" style="--c:#efbc60" aria-label="apricot" title="apricot"></button><button class="sw" data-col="byzantine" style="--c:#885689" aria-label="byzantine" title="byzantine"></button><button class="sw" data-col="lavender" style="--c:#b6abb1" aria-label="lavender" title="lavender"></button><button class="sw" data-col="redorange" style="--c:#db6742" aria-label="redorange" title="redorange"></button><button class="sw" data-col="skyblue" style="--c:#69c0d3" aria-label="skyblue" title="skyblue"></button><button class="sw" data-col="turquoise" style="--c:#2e968d" aria-label="turquoise" title="turquoise"></button></div></div>
+<label>Slideshow<select id="slide"><option value="0">Off</option><option value="15">Every 15 min</option><option value="60">Every hour</option><option value="180">Every 3 hours</option><option value="720">Every 12 hours</option><option value="1440">Once a day</option></select></label>
+<label class="chk"><input type="checkbox" id="shuf" checked> Shuffle</label>
+</div>
+<p class="first" id="firstNote"></p><button class="big" id="copyPrompt2">Copy upload prompt</button> <a class="big ghost" href="#how" style="display:inline-flex;align-items:center;text-decoration:none">See the steps</a></div>
+<div><h4>1 · Pick</h4><p>Tick paintings here, or a whole category with “select all”. Your ticks stay in this browser.</p></div>
+<div><h4>2 · Copy the prompt</h4><p>“Copy upload prompt” or “Send to my TV” copies instructions with your picks, mattes and slideshow choice filled in.</p></div>
+<div><h4>3 · Paste into Claude Code</h4><p>It downloads the 4K files, finds your Frame on your Wi‑Fi, asks you to press Allow on the TV once, then uploads your picks with the mattes you chose. If it gets interrupted, it picks up where it stopped.</p></div>
+<div><h4>No AI assistant?</h4><p>Download the 4K files from <a id="driveLink" href="#" target="_blank" rel="noopener">the downloads page</a> (zips by style), copy them to a USB stick (exFAT), plug it into the TV and import them under Art Mode › My Photos.</p></div>
+</div>
+
+<div class="bar"><div class="in">
+<span class="n" id="nSel">0 picked</span>
+<button id="clearAll">Clear</button>
+<button id="copyList">Copy list</button>
+<button class="pri" id="copyPrompt">Send to my TV</button>
+<button id="driveBtn">Download 4K</button>
+</div></div>
+
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Artwork viewer">
+<button class="x" id="lbX" aria-label="Close">✕</button>
+<button class="nav prev" id="lbP" aria-label="Previous">‹</button>
+<button class="nav next" id="lbN" aria-label="Next">›</button>
+<div class="stage"><div class="mat" id="lbMat"><img id="lbImg" alt=""></div><p class="mtag" id="lbTag" hidden><i></i><span></span></p></div>
+<div class="meta"><div><h3 id="lbT"></h3><p id="lbA"></p></div><div class="ctl"><select id="lbStyle" aria-label="Matte for this picture"><option value="">Matte: same as all</option><option value="none">No matte</option><option value="modernthin">Modern thin</option><option value="modern">Modern</option><option value="modernwide">Modern wide</option><option value="flexible">Flexible</option><option value="shadowbox">Shadowbox</option></select><select id="lbCol" aria-label="Matte colour for this picture"><option value="">Colour: same as all</option><option>black</option><option>neutral</option><option>antique</option><option>warm</option><option>polar</option><option>sand</option><option>seafoam</option><option>sage</option><option>burgandy</option><option>navy</option><option>apricot</option><option>byzantine</option><option>lavender</option><option>redorange</option><option>skyblue</option><option>turquoise</option></select><a class="fst dl" id="lbDl" target="_blank" rel="noopener">Download 4K</a><button class="fst" id="lbFirst">Show first</button><button class="pick" id="lbPick">Pick this</button></div></div>
+</div>
+<div class="sd" id="dl" role="dialog" aria-modal="true" aria-labelledby="dlT"><div class="box">
+<h2 id="dlT">Download in 4K</h2>
+<p class="why" id="dlWhy"></p>
+<div id="dlPicks"></div>
+<h3 class="dlh" id="dlZh">Zips</h3>
+<p class="why" id="dlZwhy"></p>
+<div class="dlz" id="dlZips"></div>
+<div class="row"><a id="dlAll" target="_blank" rel="noopener">All files on GitHub ↗</a><button class="go" id="dlDone">Done</button></div>
+</div></div>
+<div class="sd ga" id="ga" role="dialog" aria-modal="true" aria-labelledby="gaT"><div class="box">
+<button class="x" id="gaX" aria-label="Close">✕</button>
+<h2 id="gaT">Send art straight to your TV</h2>
+<p class="why">The free Frame Art app finds your Frame on your Wi‑Fi. Click a painting, press <b>Show on TV</b>, done. It sends <b>your own photos</b> too.</p>
+<div id="gaGet"></div>
+<p class="flow"><span>Open the app</span><i>›</i><span>It finds your TV</span><i>›</i><span>Press Allow on the TV</span></p>
+<p class="first" id="gaWarn"></p>
+<div class="alts">
+<button id="gaDl"><b>No install?</b> Download the 4K files, then add them with Samsung's SmartThings app.</button>
+<button id="gaAi"><b>Use Claude Code?</b> Copy an upload prompt instead.</button>
+</div>
+</div></div>
+<div class="sd" id="sd" role="dialog" aria-modal="true" aria-labelledby="sdT"><div class="box">
+<p class="ok" id="sdOk"><i>✓</i><span>Copied to your clipboard</span></p>
+<h2 id="sdT">Paste it into Claude Code</h2>
+<p class="why">On a computer on the same Wi‑Fi as your TV. It downloads your picks and sends them.</p>
+<div class="sum" id="sdSum"></div>
+<textarea id="sdText" readonly hidden aria-label="Instructions to copy"></textarea>
+<ol>
+<li><div><b>Open Claude Code</b><span>TV switched on.</span></div></li>
+<li><div><b>Paste with <kbd id="sdKey">⌘ V</kbd> and press Enter</b></div></li>
+<li><div><b>Press Allow on the TV</b><span>First time only.</span></div></li>
+</ol>
+<div class="row"><button id="sdAgain">Copy again</button><a href="#how" id="sdHow">Full guide</a><button class="go" id="sdDone">Got it</button></div>
+<p class="alt">Not a Claude user? <a href="#app" id="sdApp">Get the free app</a> instead.</p><a id="sdDrive" hidden></a>
+</div></div>
+<div class="guide" id="guide" role="dialog" aria-modal="true" aria-labelledby="gT"><div class="gin"><button class="gx" id="gX" aria-label="Back to the gallery">← Back to the gallery</button><h1 id="gT">Put this art on your Frame TV</h1><p class="gapp"><b>Most people:</b> <a href="#app">get the free app</a>. The steps below are for Claude Code users.</p><p class="gsub">Five steps, about five minutes of your time. The upload itself runs on its own.</p><ol class="steps"><li><div class="ill"><svg viewBox="0 0 320 200" aria-hidden="true"><rect x="18" y="20" width="88" height="50" rx="3" fill="#6b8fa8"/><circle cx="30" cy="32" r="8" fill="#d9b86c" stroke="#fff" stroke-width="2"/><rect x="18" y="76" width="60" height="6" rx="3" fill="currentColor" opacity=".5"/><rect x="118" y="20" width="88" height="50" rx="3" fill="#c9a35b"/><circle cx="130" cy="32" r="8" fill="#0006" stroke="#fff" stroke-width="2"/><rect x="118" y="76" width="60" height="6" rx="3" fill="currentColor" opacity=".5"/><rect x="218" y="20" width="88" height="50" rx="3" fill="#7a9a6a"/><circle cx="230" cy="32" r="8" fill="#0006" stroke="#fff" stroke-width="2"/><rect x="218" y="76" width="60" height="6" rx="3" fill="currentColor" opacity=".5"/><rect x="18" y="112" width="88" height="50" rx="3" fill="#b4664a"/><circle cx="30" cy="124" r="8" fill="#0006" stroke="#fff" stroke-width="2"/><rect x="18" y="168" width="60" height="6" rx="3" fill="currentColor" opacity=".5"/><rect x="118" y="112" width="88" height="50" rx="3" fill="#3f5b7a"/><circle cx="130" cy="124" r="8" fill="#d9b86c" stroke="#fff" stroke-width="2"/><rect x="118" y="168" width="60" height="6" rx="3" fill="currentColor" opacity=".5"/><rect x="218" y="112" width="88" height="50" rx="3" fill="#a98a6d"/><circle cx="230" cy="124" r="8" fill="#0006" stroke="#fff" stroke-width="2"/><rect x="218" y="168" width="60" height="6" rx="3" fill="currentColor" opacity=".5"/></svg></div><div><span class="num">1</span><h3>Pick what you love</h3><p>Browse, search and tick paintings, or press “select all” on a whole category. Open one to preview a matte style and colour on it, or press <b>Show first</b> to have the TV display it first.</p></div></li><li><div class="ill"><svg viewBox="0 0 320 200" aria-hidden="true"><rect x="40" y="70" width="240" height="60" rx="30" fill="#d9b86c"/><text x="160" y="107" text-anchor="middle" font-family="Inter,sans-serif" font-size="22" font-weight="600" fill="#141210">Send to my TV</text><path d="M232 150 l14 26 6-10 12 0z" fill="currentColor"/><text x="160" y="40" text-anchor="middle" font-family="Inter,sans-serif" font-size="15" fill="currentColor" opacity=".7">picks + mattes copied ✓</text></svg></div><div><span class="num">2</span><h3>Press “Send to my TV”</h3><p>It copies a ready-made set of instructions with your picks, mattes and slideshow choice. Nothing is sent anywhere yet.</p></div></li><li><div class="ill"><svg viewBox="0 0 320 200" aria-hidden="true"><rect x="20" y="20" width="280" height="160" rx="10" fill="#1c1916" stroke="#4a443c"/><circle cx="40" cy="38" r="5" fill="#e0675a"/><circle cx="56" cy="38" r="5" fill="#e3b341"/><circle cx="72" cy="38" r="5" fill="#5fb35f"/><text x="36" y="80" font-family="ui-monospace,monospace" font-size="14" fill="#d9b86c">&gt; Help me upload art to</text><text x="36" y="102" font-family="ui-monospace,monospace" font-size="14" fill="#efe9de">  my Samsung Frame TV…</text><text x="36" y="134" font-family="ui-monospace,monospace" font-size="13" fill="#9d9587">Found Frame “livingroom” ✓</text><text x="36" y="156" font-family="ui-monospace,monospace" font-size="13" fill="#9d9587">Uploading 24 of 60…</text></svg></div><div><span class="num">3</span><h3>Paste it into Claude Code</h3><p>Open <a href="https://claude.com/claude-code">Claude Code</a> on a computer on the same Wi‑Fi as the TV, paste, and press Enter. It downloads the 4K files, finds your Frame and starts uploading, telling you what it's doing as it goes.</p></div></li><li><div class="ill"><svg viewBox="0 0 320 200" role="img" aria-hidden="true"><rect x="20" y="14" width="280" height="160" rx="4" fill="#e9e3d7" stroke="#2d2924" stroke-width="6"/><rect x="80" y="56" width="160" height="76" rx="6" fill="#fff" stroke="#bbb"/><text x="160" y="84" text-anchor="middle" font-family="Inter,sans-serif" font-size="13" fill="#222">FrameArtUploader wants</text><text x="160" y="100" text-anchor="middle" font-family="Inter,sans-serif" font-size="13" fill="#222">to connect</text><rect x="122" y="108" width="76" height="18" rx="9" fill="#2f6fd6"/><text x="160" y="121" text-anchor="middle" font-family="Inter,sans-serif" font-size="11" fill="#fff">Allow</text><rect x="140" y="178" width="40" height="8" rx="2" fill="#2d2924"/></svg></div><div><span class="num">4</span><h3>Press Allow on the TV, once</h3><p>The first time, your Frame asks whether to let the uploader connect. Press <b>Allow</b> with the remote. Your TV remembers this.</p></div></li><li><div class="ill"><svg viewBox="0 0 320 200" role="img" aria-hidden="true"><rect x="20" y="14" width="280" height="160" rx="4" fill="#e9e3d7" stroke="#2d2924" stroke-width="6"/><rect x="26" y="20" width="268" height="148" fill="#46617a"/><path d="M26 130 Q90 70 150 110 T294 90 V168 H26z" fill="#f2ede4"/><path d="M26 150 Q120 110 200 140 T294 128 V168 H26z" fill="#cfd9e0"/><circle cx="240" cy="52" r="14" fill="#f2ede4" opacity=".85"/><rect x="140" y="178" width="40" height="8" rx="2" fill="#2d2924"/></svg></div><div><span class="num">5</span><h3>Enjoy</h3><p>Your picks appear in Art Mode › My Photos with the mattes you chose, and the slideshow starts if you set one. Later, ask Claude Code to show a different picture, change mattes or remove pictures.</p></div></li></ol><div class="gcta"><button class="big" id="gGo">Start picking</button><button class="big ghost" id="gSend">Copy upload prompt now</button></div><h2>Questions</h2><div class="faq"><details><summary>What do I need?</summary><p>A Samsung Frame TV, a Mac or Windows computer on the same Wi‑Fi, and Claude Code, which needs a Claude plan. Everything else, including the Python tools that talk to the TV, Claude Code installs for you.</p></details><details><summary>I don't have Claude Code</summary><p>Download the 4K files from the downloads page (the “Download 4K” button at the bottom of the gallery), where they’re zipped by style. To grab a single painting, open it and press “Download 4K”. Copy them to a USB stick formatted as exFAT, plug it into the TV or One Connect box, and import them under Art Mode › My Photos. The SmartThings phone app also works for a few at a time (Art Mode › Add your photos).</p></details><details><summary>Why can't this page send to the TV itself?</summary><p>Web pages are blocked from reaching devices on your home network, which is a browser security rule. The upload has to run on a computer in your home, and that is what Claude Code does for you.</p></details><details><summary>How many fit on my TV?</summary><p>Frames from around 2022 and earlier have limited space for your own photos, so a few hundred 4K images is a safe start. If the TV fills up, the upload stops on its own and tells you how many made it.</p></details><details><summary>It can't find my TV</summary><p>Make sure the TV is on (Art Mode is fine) and on the same Wi‑Fi as the computer. You can tell Claude Code the TV's address, found on the TV under Settings › General › Network › Network Status.</p></details><details><summary>Can I change the matte later?</summary><p>Yes. On the TV, open Art Mode › My Photos, select a picture and choose Change Matte. You can also ask Claude Code to change one or all of them.</p></details><details><summary>Is this art free to use?</summary><p>Yes. Every work is in the public domain, from the open-access collections of the Art Institute of Chicago, the Cleveland Museum of Art and Wikimedia Commons.</p></details></div></div></div>
+<div class="toast" id="toast"></div>
+
+<script type="application/json" id="promptTpl">__PROMPT__</script>
+<script>
+{
+const DRIVE = "https://github.com/aryaxt/frame-art/releases/tag/images-v1";
+const ZIPS = [{"n": "Abstract-and-Modern.zip", "mb": 8, "k": 4}, {"n": "Famous-Masterpieces.zip", "mb": 36, "k": 12}, {"n": "Japanese-Woodblock-part-01-of-04.zip", "mb": 83, "k": 45}, {"n": "Japanese-Woodblock-part-02-of-04.zip", "mb": 91, "k": 45}, {"n": "Japanese-Woodblock-part-03-of-04.zip", "mb": 89, "k": 45}, {"n": "Japanese-Woodblock-part-04-of-04.zip", "mb": 88, "k": 42}, {"n": "Oil-Paintings-part-01-of-09.zip", "mb": 97, "k": 49}, {"n": "Oil-Paintings-part-02-of-09.zip", "mb": 95, "k": 49}, {"n": "Oil-Paintings-part-03-of-09.zip", "mb": 96, "k": 49}, {"n": "Oil-Paintings-part-04-of-09.zip", "mb": 95, "k": 49}, {"n": "Oil-Paintings-part-05-of-09.zip", "mb": 92, "k": 49}, {"n": "Oil-Paintings-part-06-of-09.zip", "mb": 97, "k": 49}, {"n": "Oil-Paintings-part-07-of-09.zip", "mb": 108, "k": 49}, {"n": "Oil-Paintings-part-08-of-09.zip", "mb": 106, "k": 49}, {"n": "Oil-Paintings-part-09-of-09.zip", "mb": 86, "k": 46}, {"n": "Watercolors-part-01-of-03.zip", "mb": 72, "k": 35}, {"n": "Watercolors-part-02-of-03.zip", "mb": 71, "k": 35}, {"n": "Watercolors-part-03-of-03.zip", "mb": 81, "k": 34}];
+const ZIPURL = n => `https://github.com/aryaxt/frame-art/releases/download/images-v1/${n}`;
+const IMG4K = id => `https://github.com/aryaxt/frame-art/releases/download/images-v1/${id}.jpg`;
+const CATS = ["Famous Masterpieces","Oil Paintings","Watercolors","Abstract & Modern","Japanese Woodblock"];
+const HERO = ["The Hunters in the Snow","The Great Wave off Kanagawa","The Starry Night"];
+const KEY = "frameArtPicks";
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+let art = [], picks = new Set(), cat = -1, mine = false, view = [], cur = -1;
+const CFG = "frameArtCfg";
+const COLHEX = {"black": "#222221", "neutral": "#898886", "antique": "#e0dbd2", "warm": "#e7e7df", "polar": "#e8e6e7", "sand": "#a49171", "seafoam": "#5a6865", "sage": "#aab08d", "burgandy": "#62272e", "navy": "#27354a", "apricot": "#efbc60", "byzantine": "#885689", "lavender": "#b6abb1", "redorange": "#db6742", "skyblue": "#69c0d3", "turquoise": "#2e968d"};
+const PAD = { none: 0, modernthin: 3, modern: 6, modernwide: 10, flexible: 6, shadowbox: 6 };
+let cfg = { style: "none", color: "warm", slide: "0", shuffle: true, first: "", per: {} };
+try { Object.assign(cfg, JSON.parse(localStorage.getItem(CFG) || "{}")); } catch (e) {}
+const saveCfg = () => { try { localStorage.setItem(CFG, JSON.stringify(cfg)); } catch (e) {} };
+const matteOf = f => { const o = cfg.per[f] || {}; const s = o.s || cfg.style; return s === "none" ? "none" : `${s}_${o.c || cfg.color}`; };
+
+try { picks = new Set(JSON.parse(localStorage.getItem(KEY) || "[]")); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify([...picks])); } catch (e) {} };
+
+$("driveLink").href = DRIVE; $("dlAll").href = DRIVE;
+const zipLink = i => { const z = ZIPS[i]; const nm = z.n.replace(/\.zip$/, "").replace(/-part-0?(\d+)-of-0?(\d+)/, " (part $1 of $2)").replace(/-and-/g, " & ").replace(/-/g, " "); return `<a href="${ZIPURL(z.n)}" target="_blank" rel="noopener">${esc(nm)}<small>${z.k} paintings · ${z.mb} MB</small></a>`; };
+function openDl() {
+  const mine = art.filter(a => picks.has(a.f));
+  if (mine.length) {
+    $("dlT").textContent = `Download your ${mine.length} pick${mine.length > 1 ? "s" : ""} in 4K`;
+    $("dlWhy").textContent = "Each file is a 3840×2160 JPEG, about 2 MB, named by its number in the collection.";
+    $("dlPicks").innerHTML = `<div class="dll">${mine.map(a => `<div><span>${esc(a.t)} <small>· ${esc(a.a)}</small></span><a href="${IMG4K(a.id)}" target="_blank" rel="noopener" aria-label="Download ${esc(a.t)}">Download</a></div>`).join("")}</div>`;
+    const zs = [...new Set(mine.map(a => a.z))].filter(z => z !== undefined).sort((x, y) => x - y);
+    $("dlZh").textContent = "Or get them in zips";
+    $("dlZwhy").textContent = `Your picks are in ${zs.length} zip file${zs.length > 1 ? "s" : ""} (${zs.reduce((t, z) => t + ZIPS[z].mb, 0)} MB). The zips also include other paintings from the same style.`;
+    $("dlZips").innerHTML = zs.map(zipLink).join("");
+  } else {
+    $("dlT").textContent = "Download in 4K";
+    $("dlWhy").textContent = "Tick paintings to download just those, or download whole styles below. Each painting's viewer also has its own Download 4K button.";
+    $("dlPicks").innerHTML = "";
+    $("dlZh").textContent = "Zips by style";
+    $("dlZwhy").textContent = "Unzip, copy to a USB stick (exFAT), and import on the TV under Art Mode › My Photos.";
+    $("dlZips").innerHTML = ZIPS.map((z, i) => zipLink(i)).join("");
+  }
+  $("dl").classList.add("open"); document.body.style.overflow = "hidden"; $("dlDone").focus();
+}
+const closeDl = () => { $("dl").classList.remove("open"); document.body.style.overflow = ""; };
+$("driveBtn").onclick = openDl; $("dlDone").onclick = closeDl;
+$("dl").addEventListener("click", e => { if (e.target.id === "dl") closeDl(); const a = e.target.closest(".dll a"); if (a) a.classList.add("done"); });
+addEventListener("keydown", e => { if (e.key === "Escape" && $("dl").classList.contains("open")) closeDl(); });
+$("chips").innerHTML = ['<button class="chip on" data-c="-1">All</button>', ...CATS.map((c, i) => `<button class="chip" data-c="${i}">${esc(c)}</button>`)].join("");
+
+const bundles = {};
+const wait = ms => new Promise(r => setTimeout(r, ms));
+async function getBundle(n) {
+  for (let i = 0; i < 4; i++) {
+    try { const r = await fetch(`p/${String(n).padStart(2, "0")}.json`); if (r.ok) return await r.json(); } catch (e) {}
+    await wait(800 * 2 ** i);
+  }
+  throw new Error("bundle " + n);
+}
+const bundle = n => bundles[n] ??= getBundle(n).catch(() => { delete bundles[n]; return null; });
+const img = id => bundle(Math.floor((+id - 1) / 50)).then(b => b && b[id] ? "data:image/jpeg;base64," + b[id] : "");
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return; io.unobserve(e.target);
+  img(e.target.dataset.id).then(s => { if (s) e.target.src = s; else setTimeout(() => e.target.isConnected && io.observe(e.target), 4000); });
+}), { rootMargin: "600px 0px" });
+function toast(m) { const t = $("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("show"), 2200); }
+
+function render() {
+  const words = $("q").value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  view = art.filter(a => (cat < 0 || a.c === cat) && (!mine || picks.has(a.f)) && words.every(w => a.k.includes(w)));
+  const html = CATS.map((name, ci) => {
+    const items = view.filter(a => a.c === ci);
+    if (!items.length) return "";
+    return `<section><h2>${esc(name)} <small>${items.length}</small><button class="sa" data-sa="${ci}">select all</button><button class="sa" data-sn="${ci}">clear</button></h2><div class="grid">${items.map(a =>
+      `<div class="c${picks.has(a.f) ? " on" : ""}" data-f="${esc(a.f)}"><button class="im" data-open="${esc(a.f)}" aria-label="View ${esc(a.t)}"><img data-id="${esc(a.id)}" alt="${esc(a.t)} by ${esc(a.a)}"></button><button class="tick" data-tick="${esc(a.f)}" aria-label="Pick ${esc(a.t)}" aria-pressed="${picks.has(a.f)}">✓</button>${cfg.first === a.f ? '<span class="badge">Shows first</span>' : ""}<h3>${esc(a.t)}</h3><p>${esc(a.a)}</p></div>`).join("")}</div></section>`;
+  }).join("");
+  const filt = [];
+  if (mine) filt.push(`only your picks (${picks.size})`);
+  if (cat >= 0) filt.push(CATS[cat]);
+  if (words.length) filt.push(`“${$("q").value.trim()}”`);
+  const bar = filt.length ? `<div class="fbar"><span>Showing ${filt.map(esc).join(" · ")}</span><button class="showall">Show all paintings</button></div>` : "";
+  const empty = mine && !picks.size
+    ? '<div class="empty"><p>You haven’t picked any paintings yet. Tick the circle on a painting to pick it.</p><button class="big showall">Show all paintings</button></div>'
+    : '<div class="empty"><p>Nothing matches.</p><button class="big showall">Show all paintings</button></div>';
+  $("main").innerHTML = bar + (html || empty);
+  document.querySelectorAll("#main img[data-id]").forEach(i => io.observe(i));
+  $("cnt").textContent = `${view.length} shown`;
+  counts();
+}
+function counts() { $("nSel").textContent = `${picks.size} picked`; }
+function setPick(f, on) {
+  on ? picks.add(f) : picks.delete(f); save(); counts();
+  const el = document.querySelector(`.c[data-f="${CSS.escape(f)}"]`);
+  if (el) { el.classList.toggle("on", on); el.querySelector(".tick").setAttribute("aria-pressed", on); }
+}
+
+$("main").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.tick) setPick(b.dataset.tick, !picks.has(b.dataset.tick));
+  else if (b.dataset.open) openLb(view.findIndex(a => a.f === b.dataset.open));
+  else if (b.dataset.sa || b.dataset.sn) {
+    const ci = +(b.dataset.sa ?? b.dataset.sn), on = !!b.dataset.sa;
+    view.filter(a => a.c === ci).forEach(a => on ? picks.add(a.f) : picks.delete(a.f)); save(); render();
+  }
+});
+$("chips").addEventListener("click", e => {
+  const b = e.target.closest(".chip"); if (!b) return;
+  if (b.dataset.c === "-1") return showAll();
+  cat = +b.dataset.c; document.querySelectorAll("#chips .chip").forEach(x => x.classList.toggle("on", x === b)); render();
+});
+function showAll() {
+  mine = false; cat = -1; $("q").value = "";
+  $("mine").classList.remove("on"); $("mine").setAttribute("aria-pressed", false);
+  document.querySelectorAll("#chips .chip").forEach(x => x.classList.toggle("on", x.dataset.c === "-1"));
+  render();
+}
+$("main").addEventListener("click", e => { if (e.target.closest(".showall")) showAll(); });
+$("mine").addEventListener("click", () => { mine = !mine; $("mine").classList.toggle("on", mine); $("mine").setAttribute("aria-pressed", mine); render(); });
+$("q").addEventListener("input", render);
+$("clearAll").addEventListener("click", () => { if (!picks.size) return; picks.clear(); save(); render(); toast("Picks cleared"); });
+
+function openLb(i) { if (i < 0) return; cur = i; showLb(); $("lb").classList.add("open"); $("lbX").focus(); }
+function showLb() {
+  const a = view[cur]; $("lbImg").removeAttribute("src"); img(a.id).then(s => { if (view[cur] === a) $("lbImg").src = s; }); $("lbImg").alt = `${a.t} by ${a.a}`;
+  $("lbDl").href = IMG4K(a.id); $("lbDl").setAttribute("aria-label", `Download ${a.t} in 4K`);
+  $("lbT").textContent = a.t; $("lbA").textContent = `${a.a} · ${CATS[a.c]} · ${cur + 1} of ${view.length}`;
+  const on = picks.has(a.f); $("lbPick").classList.toggle("on", on); $("lbPick").textContent = on ? "✓ Picked" : "Pick this";
+  const o = cfg.per[a.f] || {}; $("lbStyle").value = o.s || ""; $("lbCol").value = o.c || "";
+  $("lbFirst").classList.toggle("on", cfg.first === a.f); $("lbFirst").textContent = cfg.first === a.f ? "★ Shows first" : "Show first";
+  paintMat();
+}
+const step = d => { cur = (cur + d + view.length) % view.length; showLb(); };
+$("lbP").onclick = () => step(-1); $("lbN").onclick = () => step(1);
+$("lbX").onclick = () => $("lb").classList.remove("open");
+function paintMat() {
+  const a = view[cur]; if (!a) return; const m = matteOf(a.f), el = $("lbMat");
+  const [s, c] = m === "none" ? ["none", ""] : m.split("_");
+  el.style.padding = PAD[s] + "vmin"; el.style.setProperty("--mc", c ? COLHEX[c] : "transparent");
+  el.classList.toggle("has", s !== "none"); el.classList.toggle("sb", s === "shadowbox");
+  const tag = $("lbTag"); tag.hidden = s === "none";
+  if (s !== "none") {
+    const nm = { modernthin: "Modern thin", modern: "Modern", modernwide: "Modern wide", flexible: "Flexible", shadowbox: "Shadowbox" }[s];
+    tag.style.setProperty("--mc", COLHEX[c]);
+    tag.querySelector("span").textContent = `Matte preview: ${nm}, ${c} · added by the TV, not part of the picture`;
+  }
+}
+function setPer(k, v) {
+  const a = view[cur]; const o = { ...(cfg.per[a.f] || {}) };
+  if (v) o[k] = v; else delete o[k];
+  if (Object.keys(o).length) cfg.per[a.f] = o; else delete cfg.per[a.f];
+  saveCfg(); paintMat();
+}
+$("lbStyle").onchange = e => setPer("s", e.target.value);
+$("lbCol").onchange = e => setPer("c", e.target.value);
+$("lbFirst").onclick = () => {
+  const a = view[cur]; cfg.first = cfg.first === a.f ? "" : a.f;
+  if (cfg.first) setPick(a.f, true);
+  saveCfg(); showLb(); firstNote(); render();
+};
+$("lbPick").onclick = () => { const a = view[cur]; setPick(a.f, !picks.has(a.f)); showLb(); };
+addEventListener("keydown", e => {
+  if (!$("lb").classList.contains("open")) return;
+  if (e.key === "Escape") $("lb").classList.remove("open");
+  if (e.key === "ArrowLeft") step(-1);
+  if (e.key === "ArrowRight") step(1);
+  if (e.key === " ") { e.preventDefault(); $("lbPick").click(); }
+});
+
+async function copy(text, msg) {
+  try { await navigator.clipboard.writeText(text); if (msg) toast(msg); return true; }
+  catch (e) { const t = document.createElement("textarea"); t.value = text; document.body.appendChild(t); t.select(); let ok = false; try { ok = document.execCommand("copy"); } catch (x) {} t.remove(); if (msg) toast(ok ? msg : "Copy failed. Select and copy by hand."); return ok; }
+}
+const list = () => [...picks].sort();
+$("copyList").onclick = () => {
+  if (!picks.size) return toast("Tick some paintings first");
+  copy(`Upload only these pictures from the Frame Art folder to my Frame TV (${picks.size}):\n` + list().join("\n"), `Copied ${picks.size} picks`);
+};
+function firstNote() { $("firstNote").textContent = cfg.first ? `Shows first on the TV: ${cfg.first.split("/")[1].replace(/\.jpg$/, "")}. Change it in the viewer.` : "Tip: open a painting and press “Show first” to have the TV display it as soon as the upload finishes."; }
+function paintSet() {
+  $("dStyle").value = cfg.style; $("slide").value = cfg.slide; $("shuf").checked = cfg.shuffle;
+  document.querySelectorAll("#dCols .sw").forEach(b => { b.classList.toggle("on", b.dataset.col === cfg.color); b.disabled = cfg.style === "none"; });
+  firstNote();
+}
+$("dStyle").onchange = e => { cfg.style = e.target.value; saveCfg(); paintSet(); };
+$("slide").onchange = e => { cfg.slide = e.target.value; saveCfg(); };
+$("shuf").onchange = e => { cfg.shuffle = e.target.checked; saveCfg(); };
+$("dCols").addEventListener("click", e => { const b = e.target.closest(".sw"); if (!b || b.disabled) return; cfg.color = b.dataset.col; saveCfg(); paintSet(); });
+paintSet();
+const sendPrompt = async () => {
+  const tpl = JSON.parse($("promptTpl").textContent);
+  const which = picks.size
+    ? `\n\n**My picks (${picks.size})**: upload exactly these files and skip step 2's question:\n` + list().map(f => cfg.per[f] ? `${f} | matte: ${matteOf(f)}` : f).join("\n")
+    : "\n\n(I haven't picked any yet, so ask me in step 2.)";
+  const dm = cfg.style === "none" ? "none" : `${cfg.style}_${cfg.color}`;
+  const s = +cfg.slide;
+  const tv = `\n\n**My TV settings**\n- Default matte: ${dm}\n- Show first: ${cfg.first && picks.has(cfg.first) ? cfg.first : "(none — leave the current picture)"}\n- Slideshow: ${s ? `${cfg.shuffle ? "shuffle" : "in order"}, change every ${s} minutes` : "don't change it"}`;
+  lastPrompt = tpl + which + tv;
+  const ok = await copy(lastPrompt);
+  const styleName = { modernthin: "Modern thin", modern: "Modern", modernwide: "Modern wide", flexible: "Flexible", shadowbox: "Shadowbox" }[cfg.style];
+  $("sdSum").innerHTML = [
+    picks.size ? `${picks.size} painting${picks.size > 1 ? "s" : ""}` : "No picks yet: Claude Code will ask which to send",
+    cfg.style === "none" ? "No matte" : `${styleName} matte, ${cfg.color}`,
+    s ? `Slideshow every ${s >= 60 ? (s / 60) + " h" : s + " min"}` : "",
+    cfg.first && picks.has(cfg.first) ? "Shows your chosen one first" : ""
+  ].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join("");
+  $("sdOk").classList.toggle("bad", !ok);
+  $("sdOk").innerHTML = ok ? "<i>✓</i><span>Copied to your clipboard</span>" : "<i>!</i><span>Couldn't copy automatically. Select all the text below and copy it.</span>";
+  $("sdText").hidden = ok; $("sdText").value = lastPrompt;
+  $("sdKey").textContent = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent) ? "⌘ V" : "Ctrl V";
+  $("sd").classList.add("open"); document.body.style.overflow = "hidden";
+  (ok ? $("sdDone") : $("sdText")).focus(); if (!ok) $("sdText").select();
+};
+let lastPrompt = "";
+$("sdDrive").href = DRIVE;
+$("backTop").onclick = () => document.querySelector(".tools").scrollIntoView({ behavior: "smooth" });
+const closeSd = () => { $("sd").classList.remove("open"); document.body.style.overflow = ""; };
+$("sdDone").onclick = closeSd;
+$("sdHow").onclick = closeSd;
+$("sdAgain").onclick = async () => { const ok = await copy(lastPrompt); toast(ok ? "Copied again" : "Copy failed. Select the text and copy it."); if (!ok) { $("sdText").hidden = false; $("sdText").select(); } };
+$("sd").addEventListener("click", e => { if (e.target.id === "sd") closeSd(); });
+addEventListener("keydown", e => { if (e.key === "Escape" && $("sd").classList.contains("open")) closeSd(); });
+
+$("copyPrompt").onclick = () => { location.hash = "#app"; }; $("copyPrompt2").onclick = sendPrompt; $("gSend").onclick = () => { leave(); sendPrompt(); };
+const route = () => { const on = location.hash === "#how"; $("guide").classList.toggle("open", on); document.body.style.overflow = on ? "hidden" : ""; if (on) $("guide").scrollTop = 0; };
+addEventListener("hashchange", route); route();
+const leave = () => { history.replaceState(null, "", location.pathname + location.search); route(); };
+$("gX").onclick = leave; $("gGo").onclick = () => { leave(); document.querySelector(".tools").scrollIntoView(); };
+addEventListener("keydown", e => { if (e.key === "Escape" && location.hash === "#how") leave(); });
+
+addEventListener("claude:export", e => e.detail.setRows("#main", art.map(a => ({ Title: a.t, Artist: a.a, Category: CATS[a.c], File: a.f, Picked: picks.has(a.f) ? "yes" : "" }))));
+
+fetch("art.json").then(r => r.json()).then(d => {
+  art = d.map(a => ({ ...a, k: (a.t + " " + a.a).toLowerCase() }));
+  $("sTotal").textContent = art.length;
+  $("sArt").textContent = new Set(art.map(a => a.a)).size;
+  const h = HERO.map(t => art.find(a => a.t === t)).find(Boolean) || art[0];
+  img(h.id).then(s => $("hero").style.backgroundImage = `url("${s}")`);
+  $("heroCap").textContent = `${h.t} — ${h.a}`;
+  render();
+}).catch(() => { $("main").innerHTML = '<p class="empty">The collection could not load. Reload the page to try again.</p>'; });
+/* ---- Get the app: pick the right download for this machine ---- */
+const APPREL = "https://github.com/aryaxt/frame-art/releases/download/app-v1/";
+const APPS = { mac: ["Mac (Apple chip)", "Frame-Art-Mac-Apple-chip.dmg"], intel: ["Mac (Intel)", "Frame-Art-Mac-Intel.dmg"], win: ["Windows", "Frame-Art-Windows.exe"] };
+async function detectMachine() {
+  const ua = navigator.userAgent, pf = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || "";
+  if (/iPhone|iPad|iPod|Android/i.test(ua) || (/Mac/.test(pf) && navigator.maxTouchPoints > 1)) return "phone";
+  if (/Win/i.test(pf) || /Windows/.test(ua)) return "win";
+  if (/Mac/i.test(pf) || /Mac OS X/.test(ua)) {
+    try { const h = await navigator.userAgentData.getHighEntropyValues(["architecture"]); if (h.architecture) return h.architecture === "arm" ? "mac" : "intel"; } catch (e) {}
+    try { const gl = document.createElement("canvas").getContext("webgl"); const x = gl && gl.getExtension("WEBGL_debug_renderer_info"); const r = x ? gl.getParameter(x.UNMASKED_RENDERER_WEBGL) : ""; if (/Intel|AMD|Radeon/i.test(r)) return "intel"; } catch (e) {}
+    return "mac";
+  }
+  return "other";
+}
+(async () => {
+  const m = await detectMachine();
+  $("ga").classList.toggle("phone", m === "phone");
+  const link = k => `<a href="${APPREL}${APPS[k][1]}" rel="noopener">${APPS[k][0]}</a>`;
+  $("gaGet").innerHTML = APPS[m]
+    ? `<a class="get" href="${APPREL}${APPS[m][1]}" rel="noopener">⬇ Download for ${APPS[m][0]}</a><p class="others">Other computers: ${Object.keys(APPS).filter(k => k !== m).map(link).join("")}</p>`
+    : m === "phone"
+    ? `<p class="phone">📱 The app runs on a Mac or PC. On your phone, use <b>No install</b> below, or open this page on your computer.</p>`
+    : `<p class="others">Download for: ${Object.keys(APPS).map(link).join("")}</p>`;
+  $("gaWarn").textContent = m === "win" ? "First time: if Windows warns you, click More info › Run anyway."
+    : (m === "mac" || m === "intel") ? "First time: if your Mac can't verify it, go to System Settings › Privacy & Security › Open Anyway."
+    : m === "phone" ? "" : "First time, your computer may warn the app is new. Allow it to open.";
+})();
+const gaOpen = on => { $("ga").classList.toggle("open", on); if (on) document.body.style.overflow = "hidden"; else if (!$("sd").classList.contains("open")) document.body.style.overflow = ""; };
+const gaRoute = () => gaOpen(location.hash === "#app");
+const gaClose = () => { if (location.hash === "#app") history.replaceState(null, "", location.pathname + location.search); gaOpen(false); };
+addEventListener("hashchange", gaRoute); gaRoute();
+$("gaX").onclick = gaClose;
+{ let x0 = null, y0 = 0;
+  $("lb").addEventListener("touchstart", e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+  $("lb").addEventListener("touchend", e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) $(dx < 0 ? "lbN" : "lbP").click(); }, { passive: true }); }
+$("ga").addEventListener("click", e => { if (e.target === $("ga")) gaClose(); });
+addEventListener("keydown", e => { if (e.key === "Escape" && $("ga").classList.contains("open")) gaClose(); });
+$("gaDl").onclick = () => { gaClose(); $("driveBtn").click(); };
+$("sdApp").addEventListener("click", closeSd);
+$("gaAi").onclick = () => { gaClose(); sendPrompt(); };
+
+}
+</script>
+</body>
+</html>
