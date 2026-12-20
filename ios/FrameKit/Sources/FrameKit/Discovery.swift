@@ -83,7 +83,7 @@ public enum Discovery {
         return (1...254).map { "\(base).\($0)" }.filter { $0 != ip }
     }
 
-    static func scanSubnets(limit: Int = 64) async -> Set<String> {
+    static func scanSubnets(limit: Int = 128) async -> Set<String> {
         let hosts = Array(Set(localAddresses().flatMap { self.hosts(around: $0) }))
         var found = Set<String>()
         await withTaskGroup(of: String?.self) { group in
@@ -98,7 +98,7 @@ public enum Discovery {
     }
 
     static func openPort(_ ip: String) async -> String? {
-        for port in [8001, 8002] where await tcpOpen(ip, port: UInt16(port), timeout: 1) { return ip }
+        for port in [8001, 8002] where await tcpOpen(ip, port: UInt16(port), timeout: 0.8) { return ip }
         return nil
     }
 
