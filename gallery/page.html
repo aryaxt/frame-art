@@ -294,7 +294,7 @@ let ZIPS = [], CATS = [], base = "", paths = {};
 const remote = (kind, id) => base + encodeURIComponent(paths[kind].replace("{id}", id)) + "?alt=media";
 const ZIPURL = n => `https://github.com/aryaxt/frame-art/releases/download/images-v1/${n}`;
 // Works that aren't in a download zip yet aren't on GitHub either: those come from the catalog's own storage.
-const IMG4K = a => a.z === undefined ? remote("image", a.id) : `https://github.com/aryaxt/frame-art/releases/download/images-v1/${a.id}.jpg`;
+const IMG4K = a => `https://github.com/aryaxt/frame-art/releases/download/images-v1/${a.id}.jpg`;
 const HERO = ["The Hunters in the Snow","The Great Wave off Kanagawa","The Starry Night"];
 const KEY = "frameArtPicks";
 const $ = id => document.getElementById(id);

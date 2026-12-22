@@ -76,7 +76,13 @@ final class Catalog {
     }
 
     func painting(_ id: String) -> Painting? { paintings.first { $0.id == id } }
-    func imageURL(_ p: Painting) -> URL? { file?.url(file?.paths.image ?? "images/{id}.jpg", id: p.id) }
+    /// Full 4K images come from the GitHub release, which costs nothing per download.
+    static let fullImages = URL(string: "https://github.com/aryaxt/frame-art/releases/download/images-v1/")!
+    func imageURL(_ p: Painting) -> URL? { Self.fullImages.appendingPathComponent("\(p.id).jpg") }
+    /// Where to get the full image, in order: GitHub, then the copy on Firebase if GitHub doesn't have it.
+    func imageSources(_ p: Painting) -> [URL] {
+        [imageURL(p), file?.url(file?.paths.image ?? "images/{id}.jpg", id: p.id)].compactMap { $0 }
+    }
     func thumbURL(_ p: Painting) -> URL? { file?.url(file?.paths.thumb ?? "thumbs/{id}.jpg", id: p.id) }
 
     private func apply(_ f: CatalogFile, persist: Bool) {

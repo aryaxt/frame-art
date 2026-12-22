@@ -42,6 +42,7 @@ AI works: ids from 2001, `a` is `AI · <Style>`, `f` is `AI Generated/<Title>.jp
 ## Where things are hosted
 
 - **Full-size images**: GitHub release `images-v1` on aryaxt/frame-art. Each painting is `<id>.jpg`, plus category zips (`Oil-Paintings-part-01-of-09.zip` …) and `art.json`. URL pattern: `https://github.com/aryaxt/frame-art/releases/download/images-v1/<file>`.
+- **Who loads what**: every client gets full-size images from GitHub, so downloads never add to the Google bill. Firebase serves only the list and the small previews. It also keeps a copy of each full image, used by the apps only when GitHub fails: don't delete those, and don't point a client at them first.
 - **App downloads**: release `app-v1`: `Frame-Art-Mac-Apple-chip.dmg`, `Frame-Art-Mac-Intel.dmg`, `Frame-Art-Windows.exe`. The gallery links to these exact names, so keep them stable and replace the files in place (`--clobber`).
 - **The gallery**: Firebase Hosting, from `firebase/site/`. Visits are counted in Google Analytics; app and picture downloads are the events `app_download` and `art_download`. GitHub also counts app downloads per file, but replacing a file resets its count.
 
@@ -70,7 +71,7 @@ AI works: ids from 2001, `a` is `AI · <Style>`, `f` is `AI Generated/<Title>.jp
 
 ## Publishing a change
 
-- **New AI art, the short way**: generate, look at every image, write `new.json`, then `python3 -I tools/add_ai_art.py <folder>` on a machine with `gcloud` signed in, and commit. The apps and the website update by themselves. These works have no `z` and live on Firebase only, which every client handles.
+- **New AI art, the short way**: generate, look at every image, write `new.json`, then `python3 -I tools/add_ai_art.py <folder>` on a machine with `gh` and `gcloud` signed in, and commit. It uploads the full images to GitHub, then the list and previews to Firebase, and the apps and the website update by themselves. These works have no `z` (not in a zip yet), which every client handles.
 - **The website** needs deploying only when the page itself changes: `python3 -I tools/build_gallery.py`, then `firebase deploy --only hosting` from `firebase/`. The bucket needs `firebase/cors.json` applied once: `gcloud storage buckets update gs://frame-art-app.firebasestorage.app --cors-file=firebase/cors.json`.
 
 Do all of the steps below that apply; skipping one leaves the gallery, app and downloads out of step.

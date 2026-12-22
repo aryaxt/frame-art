@@ -5,9 +5,10 @@ Usage: python3 -I tools/add_ai_art.py <folder> [--no-publish]
 Look at the images first (see CLAUDE.md, "Rules for AI-generated art"): this can't judge taste or repeats.
 
 For each one it crops 3% off (generated images often have a sliver of canvas edge) and fits it to 3840x2160,
-checks it, gives it the next id from 2001 up, writes both previews and adds it to gallery/art.json. Then it runs
-publish_catalog.py, and the apps and the website show the new art by themselves. Commit the changes afterwards.
-Works added this way are on Firebase only; build zips and add them to the GitHub release now and then if you like.
+checks it, gives it the next id from 2001 up, writes both previews and adds it to gallery/art.json. Then it uploads
+the full images to the GitHub release (where everyone downloads them, free) and runs publish_catalog.py, and the
+apps and the website show the new art by themselves. Commit the changes afterwards.
+Needs `gh` and `gcloud` signed in. New works aren't in the zips until you rebuild those (tools/build_zips.py).
 """
 import json
 import subprocess
@@ -18,6 +19,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 CATEGORY = "AI Generated"
+REPO, RELEASE = "aryaxt/frame-art", "images-v1"
 W, H = 3840, 2160
 
 
@@ -77,6 +79,9 @@ def main():
     art_file.write_text(json.dumps(art, ensure_ascii=False, separators=(",", ":")))
     (ROOT / "gallery" / "last_ai_id.json").write_text(f"{used}\n")
     if "--no-publish" not in sys.argv:
+        # GitHub first: the website links straight to it, so the list must never name a picture that isn't there yet.
+        files = [str(out / f"{a['id']}.jpg") for a, _ in added]
+        subprocess.run(["gh", "release", "upload", RELEASE, *files, "--repo", REPO, "--clobber"], check=True)
         subprocess.run([sys.executable, "-I", str(ROOT / "tools" / "publish_catalog.py"), str(out)], check=True)
 
 

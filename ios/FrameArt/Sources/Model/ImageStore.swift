@@ -43,20 +43,34 @@ actor ImageStore {
         return img
     }
 
-    /// The full 3840×2160 JPEG, downloaded once. Checked to be a real JPEG of the right size.
-    func fullImage(id: String, url: URL?) async throws -> Data {
+    /// The full 3840×2160 JPEG, downloaded once from the first source that has it.
+    func fullImage(id: String, from sources: [URL]) async throws -> Data {
         let file = fullDir.appendingPathComponent("\(id).jpg")
         if let d = try? Data(contentsOf: file) {
             try? FileManager.default.setAttributes([.modificationDate: Date()], ofItemAtPath: file.path)
             return d
         }
-        guard let url else { throw URLError(.badURL) }
+        var failure: Error = URLError(.badURL)
+        for url in sources {
+            do {
+                let d = try await Self.download4K(url)
+                try? d.write(to: file, options: .atomic)
+                trimFullCache()
+                return d
+            } catch {
+                try Task.checkCancellation()
+                failure = error
+            }
+        }
+        throw failure
+    }
+
+    /// Checked to be a real JPEG of the right size.
+    private static func download4K(_ url: URL) async throws -> Data {
         let (d, r) = try await URLSession.shared.data(from: url)
         guard (r as? HTTPURLResponse)?.statusCode == 200, d.starts(with: [0xFF, 0xD8]),
               let img = UIImage(data: d), img.size.width * img.scale == 3840, img.size.height * img.scale == 2160
         else { throw URLError(.cannotDecodeContentData) }
-        try? d.write(to: file, options: .atomic)
-        trimFullCache()
         return d
     }
 

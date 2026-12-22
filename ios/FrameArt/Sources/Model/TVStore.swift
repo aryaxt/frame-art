@@ -283,7 +283,7 @@ final class TVStore {
     }
 
     private func reupload(_ p: Painting, frame: FrameTV, catalog: Catalog, matte: String) async throws -> String {
-        let data = try await ImageStore.shared.fullImage(id: p.id, url: catalog.imageURL(p))
+        let data = try await ImageStore.shared.fullImage(id: p.id, from: catalog.imageSources(p))
         let id = try await frame.upload(jpeg: data, matte: matte)
         uploaded[p.id] = id
         return id
