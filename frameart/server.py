@@ -11,16 +11,18 @@ import secrets
 import sys
 import threading
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+from . import catalog as catmod
 from . import tv as tvmod
 
 log = logging.getLogger("frameart")
-VERSION = "1.2.1"
+VERSION = "1.3.0"
 # Full-size images are fetched from here by artwork id (0001.jpg ...).
 IMAGE_BASE = os.environ.get("FRAMEART_IMAGE_BASE", "https://github.com/aryaxt/frame-art/releases/download/images-v1/")
 
@@ -122,11 +124,38 @@ def add_own(data, name, fit, matte, show):
     if show:
         S.frame.show(cid)
     return {"cid": cid}
-ART = {a["id"]: a for a in json.loads((resource_dir() / "ui" / "art.json").read_text())}
+
+
+CAT = catmod.Catalog(resource_dir() / "ui" / "catalog.json", S.dir / "catalog.json", f"FrameArt/{VERSION}")
+THUMBS = S.dir / "cache" / "t"
+THUMBS.mkdir(exist_ok=True)
+
+
+def save_jpeg(path, data):
+    if not data.startswith(b"\xff\xd8"):
+        raise RuntimeError("download was not a JPEG")
+    tmp = path.with_name(f"{path.name}.{threading.get_ident()}.part")
+    tmp.write_bytes(data)
+    tmp.replace(path)
+    return data
+
+
+def thumb_bytes(art_id):
+    """A preview: the one inside the app, else the saved one, else downloaded. None if there isn't one."""
+    if art_id not in CAT.by_id:
+        return None
+    for p in (resource_dir() / "ui" / "t" / f"{art_id}.jpg", THUMBS / f"{art_id}.jpg"):
+        if p.is_file():
+            return p.read_bytes()
+    try:
+        return save_jpeg(THUMBS / f"{art_id}.jpg", CAT.get(CAT.url("thumb", art_id)))
+    except Exception as e:
+        log.warning("no preview for %s: %s", art_id, e)
+        return None
 
 
 def image_bytes(art_id):
-    a = ART[art_id]
+    a = CAT.by_id[art_id]
     local = S.data.get("local_dir")
     if local:
         p = Path(local) / a["f"]
@@ -135,15 +164,13 @@ def image_bytes(art_id):
     cached = S.dir / "cache" / f"{art_id}.jpg"
     if cached.exists():
         return cached.read_bytes()
-    req = urllib.request.Request(IMAGE_BASE + f"{art_id}.jpg", headers={"User-Agent": f"FrameArt/{VERSION}"})
-    with urllib.request.urlopen(req, timeout=120) as r:
-        data = r.read()
-    if not data.startswith(b"\xff\xd8"):
-        raise RuntimeError("download was not a JPEG")
-    tmp = cached.with_suffix(".part")
-    tmp.write_bytes(data)
-    tmp.replace(cached)
-    return data
+    try:
+        data = CAT.get(IMAGE_BASE + f"{art_id}.jpg", timeout=120)
+    except urllib.error.HTTPError as e:
+        if e.code != 404:
+            raise
+        data = CAT.get(CAT.url("image", art_id), timeout=120)   # not on GitHub: the catalog's own copy
+    return save_jpeg(cached, data)
 
 
 def worker():
@@ -156,7 +183,7 @@ def worker():
             if S.queue.empty():
                 job.update(running=False, current="", cancel=False)
             continue
-        job["current"] = ART[art_id]["t"]
+        job["current"] = CAT.by_id[art_id]["t"]
         try:
             if art_id in S.uploaded():
                 if matte:
@@ -214,7 +241,7 @@ def pair(ip):
 def public_state():
     up = S.uploaded()
     return {
-        "version": VERSION, "tv": S.data["tv"], "tvs": S.tvs, "scanning": S.scanning, "pairing": S.pairing,
+        "version": VERSION, "catalog": CAT.version, "tv": S.data["tv"], "tvs": S.tvs, "scanning": S.scanning, "pairing": S.pairing,
         "uploaded": sorted(up.keys()), "job": {k: v for k, v in S.job.items() if k != "cancel"},
         "local_dir": S.data.get("local_dir", ""),
     }
@@ -267,6 +294,11 @@ class Handler(BaseHTTPRequestHandler):
             if q.get("k", [""])[0] != KEY or not cid.replace("_", "").isalnum() or not f.is_file():
                 return self._send(404, b"not found", "text/plain")
             return self._send(200, f.read_bytes(), "image/jpeg")
+        if path == "/catalog.json":
+            return self._send(200, {k: CAT.data[k] for k in ("version", "categories", "art")})
+        if path.startswith("/t/"):
+            body = thumb_bytes(path[3:].removesuffix(".jpg"))
+            return self._send(200, body, "image/jpeg") if body else self._send(404, b"not found", "text/plain")
         if path == "/":
             path = "/index.html"
         f = (resource_dir() / "ui" / path.lstrip("/")).resolve()
@@ -336,7 +368,7 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/add":
             items = [(str(i["id"]), i.get("matte") or "none", bool(i.get("show"))) for i in b["items"]]
             for art_id, m, _ in items:
-                ART[art_id]; tvmod.valid_matte(m)
+                CAT.by_id[art_id]; tvmod.valid_matte(m)
             if not S.job["running"]:
                 S.job = {"total": 0, "done": 0, "failed": [], "current": "", "running": True, "stopped": "", "shown": ""}
             S.job["total"] += len(items)
@@ -419,6 +451,7 @@ def main():
     threading.Thread(target=server.serve_forever, daemon=True).start()
     threading.Thread(target=worker, daemon=True).start()
     threading.Thread(target=scan, daemon=True).start()
+    threading.Thread(target=CAT.keep_fresh, daemon=True).start()
     log.info("serving on port %s", port)
     try:
         open_window(f"http://127.0.0.1:{port}/#k={KEY}")

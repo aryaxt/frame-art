@@ -1,5 +1,5 @@
 {
-const CATS = ["Famous Masterpieces", "Oil Paintings", "Watercolors", "Abstract & Modern", "Japanese Woodblock"];
+let CATS = [];   // category names; the list comes from the online catalog, never from this file
 const COLORS = { black: "#222221", neutral: "#898886", antique: "#e0dbd2", warm: "#e7e7df", polar: "#e8e6e7", sand: "#a49171", seafoam: "#5a6865", sage: "#aab08d", burgandy: "#62272e", navy: "#27354a", apricot: "#efbc60", byzantine: "#885689", lavender: "#b6abb1", redorange: "#db6742", skyblue: "#69c0d3", turquoise: "#2e968d" };
 const STYLES = [["none", "No matte"], ["modernthin", "Modern thin"], ["modern", "Modern"], ["modernwide", "Modern wide"], ["flexible", "Flexible"], ["shadowbox", "Shadowbox"]];
 const PAD = { none: 0, modernthin: 3, modern: 6, modernwide: 10, flexible: 6, shadowbox: 6 };
@@ -30,7 +30,7 @@ async function api(path, body) {
 function toast(m) { const t = $("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("show"), 2600); }
 
 // ---------- gallery ----------
-$("chips").innerHTML = ['<button class="chip on" data-c="-1">All</button>', ...CATS.map((c, i) => `<button class="chip" data-c="${i}">${esc(c)}</button>`)].join("");
+const chips = () => { $("chips").innerHTML = ["All", ...CATS].map((c, i) => `<button class="chip${i - 1 === cat ? " on" : ""}" data-c="${i - 1}">${esc(c)}</button>`).join(""); };
 const styleOpts = STYLES.map(([v, t]) => `<option value="${v}">${t}</option>`).join("");
 $("dStyle").innerHTML = styleOpts;
 $("lbStyle").innerHTML = styleOpts;
@@ -43,7 +43,7 @@ function render() {
   const html = CATS.map((name, ci) => {
     const items = view.filter(a => a.c === ci);
     if (!items.length) return "";
-    return `<section><h2>${cat < 0 ? `<span class="nm">${esc(name)}</span>` : ""}<small>${items.length} ${items.length === 1 ? "painting" : "paintings"}</small><button class="sa" data-sa="${ci}">select all</button><button class="sa" data-sn="${ci}">clear</button></h2><div class="grid">${items.map(card).join("")}</div></section>`;
+    return `<section><h2>${cat < 0 ? `<span class="nm">${esc(name)}</span>` : ""}<small>${items.length} ${items.length === 1 ? "picture" : "pictures"}</small><button class="sa" data-sa="${ci}">select all</button><button class="sa" data-sn="${ci}">clear</button></h2><div class="grid">${items.map(card).join("")}</div></section>`;
   }).join("");
   $("main").innerHTML = html || '<p class="empty">Nothing matches. Try another search or filter.</p>';
   $("cnt").textContent = `${view.length} shown`;
@@ -61,7 +61,7 @@ function bar() {
   $("nSel").textContent = `${n} selected`;
   $("nSel").hidden = !n; $("clearAll").hidden = !n; $("hint").hidden = !!n;
   $("addPicked").hidden = !n && !!st.tv;
-  $("addPicked").textContent = !st.tv ? "Connect TV to add" : fresh ? `Add ${fresh} to TV` : (n ? "All selected are on TV" : "Select paintings to add");
+  $("addPicked").textContent = !st.tv ? "Connect TV to add" : fresh ? `Add ${fresh} to TV` : (n ? "All selected are on TV" : "Select pictures to add");
   $("addPicked").disabled = !!st.tv && !fresh;
   // The bar appears only when there's something in it: a selection, or a send in progress.
   document.querySelector(".bar").classList.toggle("empty", !n && !st.job?.running);
@@ -120,7 +120,7 @@ $("lbPick").onclick = () => { const a = view[cur]; setPick(a.id, !picks.has(a.id
 async function setLbMatte() {
   const a = view[cur], s = $("lbStyle").value, c = $("lbCol").value;
   cfg.per[a.id] = { s, c }; saveCfg(); showLb();
-  if (onTv.has(a.id)) { try { const r = await api("matte", { id: a.id, matte: matteOf(a.id) }); toast(r.result === "redrawn" ? "Matte changed on your TV" : "Matte saved. You'll see it when this painting is on screen."); } catch (e) { toast(e.message); } }
+  if (onTv.has(a.id)) { try { const r = await api("matte", { id: a.id, matte: matteOf(a.id) }); toast(r.result === "redrawn" ? "Matte changed on your TV" : "Matte saved. You'll see it when this picture is on screen."); } catch (e) { toast(e.message); } }
 }
 $("lbStyle").onchange = setLbMatte; $("lbCol").onchange = setLbMatte;
 $("lbAdd").onclick = async () => {
@@ -244,6 +244,8 @@ async function poll() {
     $("tvtext").textContent = "Frame Art isn't running. Open the app again."; return;
   }
   onTv = new Set(st.uploaded);
+  // The app found a newer list online: show it without a restart.
+  if (catV !== null && st.catalog !== catV) loadCatalog().then(render, () => {});
   const pill = $("tvpill");
   pill.classList.toggle("on", !!st.tv);
   $("tvtext").textContent = st.tv ? `Connected to ${st.tv.name}` : st.scanning ? "Looking for your Frame…" : st.tvs?.length ? `Found ${st.tvs.length === 1 ? st.tvs[0].name : st.tvs.length + " Frames"}` : "No TV connected";
@@ -262,8 +264,19 @@ async function poll() {
 poll.n = 0;
 setInterval(poll, 1500);
 
-fetch("art.json").then(r => r.json()).then(async d => {
-  art = d.map(a => ({ ...a, k: (a.t + " " + a.a).toLowerCase() }));
+let catV = null;
+async function loadCatalog() {
+  const d = await (await fetch("catalog.json")).json();
+  const open = $("lb").classList.contains("open") ? view[cur]?.id : null;
+  catV = d.version; CATS = d.categories;
+  if (cat >= CATS.length) cat = -1;
+  art = d.art.map(a => ({ ...a, k: (a.t + " " + a.a + " " + CATS[a.c]).toLowerCase() }));
+  const ids = new Set(art.map(a => a.id));
+  picks = new Set([...picks].filter(id => ids.has(id)));
+  chips();
+  if (open) { render(); const i = view.findIndex(a => a.id === open); if (i < 0) $("lb").classList.remove("open"); else { cur = i; showLb(); } }
+}
+loadCatalog().then(async () => {
   $("hero").style.backgroundImage = 'url("hero.jpg")';
   $("heroCap").textContent = "The Hunters in the Snow — Pieter Bruegel the Elder";
   await poll();

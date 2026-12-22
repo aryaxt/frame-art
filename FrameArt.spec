@@ -15,7 +15,7 @@ else:
 if sys.platform == "darwin":
     app = BUNDLE(coll, name="Frame Art.app", icon=icon, bundle_identifier="io.github.aryaxt.frameart",
                  info_plist={
-                     "CFBundleShortVersionString": "1.2.1",
+                     "CFBundleShortVersionString": "1.3.0",
                      "NSHighResolutionCapable": True,
                      "LSMinimumSystemVersion": "11.0",
                      "NSLocalNetworkUsageDescription": "Frame Art finds your Samsung Frame TV on your Wi-Fi and sends paintings to it.",

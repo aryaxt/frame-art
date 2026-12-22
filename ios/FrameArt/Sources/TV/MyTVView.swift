@@ -69,7 +69,7 @@ struct MyTVView: View {
             }
 
             Section {
-                Text("The paintings are in the public domain, from museum open-access collections and Wikimedia Commons.")
+                Text("The paintings are in the public domain, from museum open-access collections and Wikimedia Commons. Pictures under AI Generated were made with AI for Frame Art.")
                 Text("Frame Art isn't made by Samsung. It talks to your TV the same way the TV's own phone apps do, which Samsung doesn't document, so a TV update can sometimes change things.")
                 Text("Version \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")").foregroundStyle(Palette.mute)
             } header: { header("About") }

@@ -1,11 +1,11 @@
 Help me upload art to my Samsung Frame TV over Wi-Fi. Work step by step, tell me what you're doing, and stop to ask me if anything is unclear.
 
-**The art:** 681 public-domain paintings, 3840x2160 JPEGs with no matte, in this GitHub release:
+**The art:** 793 pictures (681 public-domain paintings and 112 original AI-generated works), 3840x2160 JPEGs with no matte, in this GitHub release:
 https://github.com/aryaxt/frame-art/releases/tag/images-v1
 
 Release files (download URL: `https://github.com/aryaxt/frame-art/releases/download/images-v1/<file>`):
-- `art.json`: the catalogue. Each entry has `id` (e.g. `"0042"`), `a` (artist), `t` (title), `c` (category number) and `f`, the path `Category/Artist - Title.jpg`.
-- `<id>.jpg` (between `0001.jpg` and `0804.jpg`, with gaps): each painting on its own, named by its `id` in `art.json`.
+- `art.json`: the catalogue. Each entry has `id` (e.g. `"0042"`), `a` (artist, or `AI · <style>` for AI-generated works), `t` (title), `c` (category number) and `f`, the path `Category/Artist - Title.jpg` (`AI Generated/Title.jpg` for AI works).
+- `<id>.jpg` (`0001.jpg` to `0804.jpg` with gaps, and `2001.jpg` to `2112.jpg` for AI works): each painting on its own, named by its `id` in `art.json`.
 - Zips by category, e.g. `Famous-Masterpieces.zip`, `Oil-Paintings-part-01-of-09.zip`. They unzip to `Frame Art/<Category>/Artist - Title.jpg`.
 
 **0. Make sure Python is installed**

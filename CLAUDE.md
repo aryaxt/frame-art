@@ -1,6 +1,6 @@
 # Frame Art
 
-Public-domain paintings as 4K images for the Samsung Frame TV, plus two ways to use them:
+Public-domain paintings, plus a clearly labelled AI Generated section, as 4K images for the Samsung Frame TV, plus two ways to use them:
 
 1. **The gallery**: a public claude.ai artifact where anyone can browse, download, or get the app.
    https://claude.ai/artifact/WznRH3G8gxGBToBJNdyhv3 (slug `f2ea67fd-8889-4cbe-9374-234932ebe404`, title "Frame TV Art Collection")
@@ -10,7 +10,7 @@ Public-domain paintings as 4K images for the Samsung Frame TV, plus two ways to 
 
 Frame Art ships on several platforms: the **gallery artifact**, **Mac**, **Windows**, **iOS** (iPhone, iPad, iPhone Duo) and, later, **Android**. Any change to the catalog, the paintings, where images are hosted, a feature, a wording or the look must be made on all of them in the same piece of work, or listed as a follow-up for each one left out. Before calling a change done, go through this list and say for each platform: updated, not affected, or still to do.
 
-- Catalog and images: one shared source (today GitHub releases; planned: Firebase Storage). Never hardcode the painting list or previews in a single client again; clients load the catalog.
+- Catalog and images: one shared source, the catalog on Firebase Storage (`tools/publish_catalog.py`). iOS and the Mac/Windows app (1.3.0 and later) load the list, categories and previews from it, so **adding art needs no app release**. Never hardcode the list, category names or counts in a client. The gallery artifact can't fetch from other sites, so it is the one place that must be rebuilt and republished for each batch.
 - UI and wording: the gallery (`gallery/page.html`), the desktop app (`frameart/ui/`) and the mobile apps are separate code, so a change has to be made in each.
 - Branding (colours, fonts, icon) is shared. Change the tokens everywhere at once.
 
@@ -20,8 +20,10 @@ Frame Art ships on several platforms: the **gallery artifact**, **Mac**, **Windo
 |---|---|
 | `frameart/server.py` | The app: local web server on 127.0.0.1 (ports 47810–47819), per-launch key, job queue, own-photo upload. Opens a native window with pywebview. |
 | `frameart/tv.py` | Talking to the TV: discovery, pairing, upload, show, matte, slideshow, delete. |
-| `frameart/ui/` | The app's page (`index.html`, `app.js`, `app.css`), `art.json`, and previews `t/<id>.jpg` (560×315). |
-| `gallery/page.html` | The gallery page template. `__PROMPT__` is replaced with `upload-prompt.md` at build time. |
+| `frameart/ui/` | The app's page (`index.html`, `app.js`, `app.css`), `catalog.json` (offline copy of the catalog, written by `publish_catalog.py`), and previews `t/<id>.jpg` (560×315). |
+| `frameart/catalog.py` | Loads the online catalog at start and every 6 hours, keeps the last good copy, falls back to the one inside the app. |
+| `gallery/page.html` | The gallery page template. `__PROMPT__`, `__ZIPS__` and `__CATS__` are filled in at build time. |
+| `gallery/categories.json` | Category names, in index order. The only place they are listed: add new ones at the end. |
 | `gallery/upload-prompt.md` | Instructions copied by the gallery's "Use Claude Code?" option, for people who send art with an AI assistant. |
 | `gallery/art.json`, `gallery/previews/` | The gallery's painting list (it has a `z` zip index field) and 800×450 previews. |
 | `tools/build_gallery.py` | Builds `dist/gallery/` (index.html, art.json, `p/NN.json` preview bundles). |
@@ -30,7 +32,8 @@ Frame Art ships on several platforms: the **gallery artifact**, **Mac**, **Windo
 | `FrameArt.spec`, `.github/workflows/build-app.yml` | The app build (PyInstaller) and the GitHub Action that makes the downloads. |
 
 `art.json` entries: `id` ("0001"…, 4 digits, never reused), `a` artist, `t` title, `c` category index, `f` file path `Category/Artist - Title.jpg`.
-Categories (by index): Famous Masterpieces, Oil Paintings, Watercolors, Abstract & Modern, Japanese Woodblock.
+Categories (by index) are in `gallery/categories.json`.
+AI works: ids from 2001, `a` is `AI · <Style>`, `f` is `AI Generated/<Title>.jpg`. Paintings continue from the highest id below 2001.
 
 ## Where things are hosted
 
@@ -52,18 +55,26 @@ Categories (by index): Famous Masterpieces, Oil Paintings, Watercolors, Abstract
   - two separate works joined into one image (paired portraits, recto/verso pages, triptychs with white gaps, screens stacked in two rows);
   - fan paintings, ovals or objects shown on a background, and black-and-white photos of colour paintings.
 - On folding screens, straight vertical lines are usually panel seams, part of the work: don't trim those.
-- New ids continue from the highest existing id. Removed ids are never reused.
+- New ids continue from the highest existing painting id (below 2001). Removed ids are never reused.
+
+## Rules for AI-generated art
+
+- Only in the **AI Generated** category, and always labelled `AI · <Style>`. Never mix it into the painting categories or name a real artist, in the label or in the prompt.
+- Original work only: never feed someone's picture into the model or copy one. A liked reference is for mood.
+- **No repeats.** Look at each batch side by side with what's already there and drop near-duplicates. Variety is the point.
+- Same technical rules: exactly 3840×2160, `validate_images.py`, then look at every image at a decent size. Drop anything with a border, wall, canvas edge, signature, watermark or garbled lettering.
 
 ## Publishing a change
 
 Do all of the steps below that apply; skipping one leaves the gallery, app and downloads out of step.
 
-- **New or removed paintings**:
+- **New or removed art** (no app release needed):
   1. Add the JPEGs to the `images-v1` release (`gh release upload images-v1 <id>.jpg …`) and rebuild the affected zips.
-  2. Update `gallery/art.json` (with `z`) and `frameart/ui/art.json`.
+  2. Update `gallery/art.json` (with `z`) and, for new zips, `gallery/zips.meta.json` (add at the end; `z` is an index into it).
   3. Add previews: `gallery/previews/<id>.jpg` at 800×450 and `frameart/ui/t/<id>.jpg` at 560×315.
   4. Update the count in `gallery/upload-prompt.md`, `README.md` and the release notes.
-  5. Rebuild the gallery and the app.
+  5. Run `python3 -I tools/publish_catalog.py <folder with the new JPEGs>` (needs `gcloud` signed in). Every app picks the change up by itself.
+  6. Rebuild and publish the gallery.
 - **Gallery change**:
   1. Edit `gallery/page.html`, then run `python3 -I tools/build_gallery.py`.
   2. Publish `dist/gallery/` to the artifact with the claude-artifacts tools: `publish_files`, patch mode, with only the changed files listed.
@@ -76,6 +87,8 @@ Do all of the steps below that apply; skipping one leaves the gallery, app and d
 - **UI that exists in both**: the gallery (`gallery/page.html`) and the app (`frameart/ui/`) are separate pages. A UI change that should appear in both has to be made in both.
 
 ## Running and testing the app
+
+- Catalog tests: `python3 -m unittest discover tests`. `FRAMEART_CATALOG_URL` points the app at a different catalog.
 
 - From source: `pip install -r requirements.txt`, then `python -m frameart.server`. Set `FRAMEART_NO_BROWSER=1` for no window: it prints the URL with the key.
 - The API needs the `X-Key` header. Use `/api/state`, `/api/scan`, `/api/pair`, `/api/add`, `/api/show`, `/api/matte`, `/api/own/upload?name=&fit=fill|fit&show=1` (raw body), and `/api/own/show|remove`.

@@ -1,10 +1,12 @@
 """Publish the painting catalog, previews and full images to Firebase Storage.
 
-Usage: python3 -I tools/publish_catalog.py <folder with full-size <id>.jpg files> [--dry-run]
+Usage: python3 -I tools/publish_catalog.py <folder with the NEW full-size <id>.jpg files> [--dry-run]
+       python3 -I tools/publish_catalog.py --snapshot     (only refresh the offline copies inside the apps)
 
 Every app (iOS, Android, Mac, Windows) loads the collection from here at launch, so adding a
-painting is: put its JPEG and previews in place, update gallery/art.json, run this script.
-No app rebuild is needed. The gallery artifact still bundles its previews (its CSP blocks other
+picture is: put its JPEG and previews in place, update gallery/art.json, run this script.
+No app rebuild is needed. New categories go at the end of gallery/categories.json. The folder only
+needs full-size files the bucket doesn't have yet. The gallery artifact still bundles its previews (its CSP blocks other
 sites), so rebuild and republish it too (see CLAUDE.md, "Every change goes to every platform").
 
 Bucket layout (gs://frame-art-app.firebasestorage.app, public read via storage.rules):
@@ -20,6 +22,8 @@ import json
 import subprocess
 import sys
 import tempfile
+import urllib.error
+import urllib.request
 import zipfile
 from datetime import date
 from pathlib import Path
@@ -28,7 +32,8 @@ ROOT = Path(__file__).resolve().parent.parent
 BUCKET = "gs://frame-art-app.firebasestorage.app"
 CATALOG_BASE = "https://firebasestorage.googleapis.com/v0/b/frame-art-app.firebasestorage.app/o/"
 ZIP_BASE = "https://github.com/aryaxt/frame-art/releases/download/images-v1/"
-CATEGORIES = ["Famous Masterpieces", "Oil Paintings", "Watercolors", "Abstract & Modern", "Japanese Woodblock"]
+# Offline copies shipped inside the apps, used only until the first successful load.
+SNAPSHOTS = [ROOT / "frameart/ui/catalog.json", ROOT / "ios/FrameArt/Resources/catalog.json"]
 LONG = "public, max-age=31536000"   # images never change under an id (a changed image gets a new id or a re-upload)
 SHORT = "public, max-age=300"
 
@@ -42,6 +47,8 @@ def gcloud(*args, capture=False):
 
 def remote_names(prefix):
     r = gcloud("ls", f"{BUCKET}/{prefix}/", capture=True)
+    if r.returncode != 0 and "matched no objects" not in r.stderr:
+        sys.exit(f"couldn't list {prefix}/ (is gcloud signed in?):\n{r.stderr}")
     return {line.rsplit("/", 1)[-1] for line in r.stdout.split() if line.strip()}
 
 
@@ -59,24 +66,58 @@ def upload(files, prefix, cache, dry):
         sys.exit(f"upload to {prefix}/ failed:\n{r.stderr[-2000:]}")
 
 
+def live_catalog():
+    url = f"{CATALOG_BASE}catalog%2Fcatalog.json?alt=media"
+    try:
+        with urllib.request.urlopen(url, timeout=30) as r:
+            return json.load(r)
+    except urllib.error.HTTPError as e:
+        if e.code != 404:
+            raise
+        return {"version": 0}   # first publish
+
+
+def build_catalog(art):
+    """The catalog for gallery/art.json; `version` goes up only when the list or categories changed."""
+    zips = json.loads((ROOT / "gallery" / "zips.meta.json").read_text())
+    entries = [{k: a[k] for k in ("id", "a", "t", "c", "f", "z") if k in a} | {"p": f"{(int(a['id']) - 1) // 50:02d}"} for a in art]
+    new = {
+        "count": len(entries),
+        "base": CATALOG_BASE,
+        "paths": {"image": "images/{id}.jpg", "thumb": "thumbs/{id}.jpg", "previews": "previews/{p}.zip"},
+        "categories": json.loads((ROOT / "gallery" / "categories.json").read_text()),
+        "zips": [z | {"url": ZIP_BASE + z["n"]} for z in zips],
+        "art": entries,
+    }
+    live = live_catalog()
+    if all(live.get(k) == v for k, v in new.items()):
+        return {"version": live["version"], "updated": live.get("updated")} | new
+    return {"version": live["version"] + 1, "updated": date.today().isoformat()} | new
+
+
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
-    dry = "--dry-run" in sys.argv
-    if len(args) != 1:
+    dry, snapshot = "--dry-run" in sys.argv, "--snapshot" in sys.argv
+    if len(args) != (0 if snapshot else 1):
         sys.exit(__doc__)
-    full = Path(args[0])
     art = json.loads((ROOT / "gallery" / "art.json").read_text())
     thumbs = ROOT / "frameart" / "ui" / "t"
-    zips = json.loads((ROOT / "gallery" / "zips.meta.json").read_text())
-
-    missing = [a["id"] for a in art if not (full / f"{a['id']}.jpg").exists() or not (thumbs / f"{a['id']}.jpg").exists()]
-    if missing:
-        sys.exit(f"missing full image or thumb for {len(missing)} ids, e.g. {missing[:5]}")
+    catalog = build_catalog(art)
+    text = json.dumps(catalog, ensure_ascii=False, separators=(",", ":"))
+    if not dry:
+        for p in SNAPSHOTS:
+            p.write_text(text)
+    if snapshot:
+        return print(f"offline copies updated: v{catalog['version']}, {len(art)} works")
+    full = Path(args[0])
 
     # Full images and single thumbs: only what the bucket doesn't have yet.
     have_img, have_th = remote_names("images"), remote_names("thumbs")
-    force = set(a for a in sys.argv if a.startswith("--force="))
-    forced = {i for f in force for i in f.split("=", 1)[1].split(",")}
+    forced = {i for a in sys.argv if a.startswith("--force=") for i in a.split("=", 1)[1].split(",")}
+    missing = [a["id"] for a in art if not (thumbs / f"{a['id']}.jpg").exists()
+               or ((f"{a['id']}.jpg" not in have_img or a["id"] in forced) and not (full / f"{a['id']}.jpg").exists())]
+    if missing:
+        sys.exit(f"missing full image or thumb for {len(missing)} ids, e.g. {missing[:5]}")
     upload([full / f"{a['id']}.jpg" for a in art if f"{a['id']}.jpg" not in have_img or a["id"] in forced], "images", LONG, dry)
     upload([thumbs / f"{a['id']}.jpg" for a in art if f"{a['id']}.jpg" not in have_th or a["id"] in forced], "thumbs", LONG, dry)
 
@@ -94,29 +135,12 @@ def main():
             out.append(p)
         upload(out, "previews", SHORT, dry)
 
-    # Catalog: bump the version only when the list itself changed.
-    entries = [{k: a[k] for k in ("id", "a", "t", "c", "f", "z") if k in a} | {"p": f"{(int(a['id']) - 1) // 50:02d}"} for a in art]
-    old = gcloud("cat", f"{BUCKET}/catalog/catalog.json", capture=True)
-    try:
-        prev = json.loads(old.stdout)
-    except ValueError:
-        prev = {"version": 0, "art": None}
-    version = prev["version"] if prev.get("art") == entries else prev["version"] + 1
-    catalog = {
-        "version": version,
-        "updated": date.today().isoformat() if version != prev["version"] else prev.get("updated"),
-        "count": len(entries),
-        "base": CATALOG_BASE,
-        "paths": {"image": "images/{id}.jpg", "thumb": "thumbs/{id}.jpg", "previews": "previews/{p}.zip"},
-        "categories": CATEGORIES,
-        "zips": [z | {"url": ZIP_BASE + z["n"]} for z in zips],
-        "art": entries,
-    }
+    # The list goes last, so no app ever sees a picture that isn't there yet.
     with tempfile.TemporaryDirectory() as tmp:
         p = Path(tmp) / "catalog.json"
-        p.write_text(json.dumps(catalog, ensure_ascii=False, separators=(",", ":")))
+        p.write_text(text)
         upload([p], "catalog", SHORT, dry)
-    print(f"catalog v{version}: {len(entries)} paintings" + (" (dry run, nothing uploaded)" if dry else ""))
+    print(f"catalog v{catalog['version']}: {len(art)} works" + (" (dry run, nothing uploaded)" if dry else ""))
 
 
 if __name__ == "__main__":

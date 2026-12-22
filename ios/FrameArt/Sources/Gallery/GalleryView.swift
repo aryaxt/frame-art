@@ -119,7 +119,7 @@ struct GalleryView: View {
 
     private var emptyTitle: String { filter == .selected ? "Nothing selected yet" : (filter == .onTV ? "Nothing on your TV yet" : "No matches") }
     private var emptyDetail: String {
-        filter == .selected ? "Press + on paintings you like, then send them all at once." : (filter == .onTV ? "Paintings you send show up here." : "Try another artist or title.")
+        filter == .selected ? "Press + on pictures you like, then send them all at once." : (filter == .onTV ? "Pictures you send show up here." : "Try another artist or title.")
     }
 }
 
@@ -152,7 +152,7 @@ struct Hero: View {
                     Text("Frame Art")
                         .font(Typeface.serif(hSize == .compact ? 44 : 64, relativeTo: .largeTitle))
                         .foregroundStyle(Palette.nightInk)
-                    Text("Public-domain masterpieces in 4K for your Samsung Frame.")
+                    Text("Public-domain masterpieces and original AI art in 4K for your Samsung Frame.")
                         .font(Typeface.sans(16))
                         .foregroundStyle(Color(red: 0.89, green: 0.85, blue: 0.80))
                         .fixedSize(horizontal: false, vertical: true)
