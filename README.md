@@ -2,7 +2,7 @@
 
 681 public-domain masterpieces and 112 original AI-generated works in 4K (3840×2160), made to fill a Samsung Frame TV with no matte, plus a small app that sends them to your TV over Wi‑Fi.
 
-**Browse and pick:** https://claude.ai/artifact/WznRH3G8gxGBToBJNdyhv3
+**Browse and pick:** https://frame-art-app.web.app
 
 ## Download the art
 

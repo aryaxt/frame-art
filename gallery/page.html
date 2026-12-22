@@ -4,7 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Frame TV Art Collection</title>
-<meta name="claude:search" content="A gallery of about 800 works, public-domain masterpieces plus original AI-generated art, prepared as 4K images for the Samsung Frame TV's Art Mode. Browse, search and filter oil paintings, watercolors, abstract art and Japanese woodblock prints, view any work large, tick favorites, and copy a ready-made prompt for an AI assistant that uploads the picks to the TV. Dark museum-wall look with a large featured painting.">
+<meta name="description" content="Free 4K art for the Samsung Frame TV: public-domain masterpieces and original AI art at 3840×2160, no mat. Pick what you love and send it to your TV with the free Mac and Windows app.">
+<meta property="og:title" content="Frame TV Art Collection"><meta property="og:type" content="website"><meta property="og:url" content="__URL__">
+<meta property="og:description" content="Public-domain masterpieces and original AI art in 4K for your Samsung Frame."><meta property="og:image" content="__URL__share.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="__URL__"><link rel="icon" href="icon.png">
+__ANALYTICS__
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -31,6 +35,7 @@ button{cursor:pointer}
 .chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;min-height:40px;font-size:14px;white-space:nowrap}
 .chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 #cnt{margin-left:auto;color:var(--mute);font-size:14px}
+.visits{max-width:1240px;margin:32px auto 0;padding:0 24px;color:var(--mute);font-size:13px}.visits:empty{display:none}
 main{max-width:1240px;margin:0 auto;padding:8px 24px}
 section h2{font:500 13px Inter,sans-serif;margin:34px 0 14px;padding-top:14px;border-top:1px solid var(--line);display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
 section:first-child h2{border-top:0;padding-top:0;margin-top:24px}
@@ -276,21 +281,20 @@ section h2 .sa{font:500 13px Inter,sans-serif;background:none;border:0;color:var
 <p class="alt">Not a Claude user? <a href="#app" id="sdApp">Get the free app</a> instead.</p><a id="sdDrive" hidden></a>
 </div></div>
 <div class="guide" id="guide" role="dialog" aria-modal="true" aria-labelledby="gT"><div class="gin"><button class="gx" id="gX" aria-label="Back to the gallery">← Back to the gallery</button><h1 id="gT">Put this art on your Frame TV</h1><p class="gapp"><b>Most people:</b> <a href="#app">get the free app</a>. The steps below are for Claude Code users.</p><p class="gsub">Five steps, about five minutes of your time. The upload itself runs on its own.</p><ol class="steps"><li><div class="ill"><svg viewBox="0 0 320 200" aria-hidden="true"><rect x="18" y="20" width="88" height="50" rx="3" fill="#6b8fa8"/><circle cx="30" cy="32" r="8" fill="#d9b86c" stroke="#fff" stroke-width="2"/><rect x="18" y="76" width="60" height="6" rx="3" fill="currentColor" opacity=".5"/><rect x="118" y="20" width="88" height="50" rx="3" fill="#c9a35b"/><circle cx="130" cy="32" r="8" fill="#0006" stroke="#fff" stroke-width="2"/><rect x="118" y="76" width="60" height="6" rx="3" fill="currentColor" opacity=".5"/><rect x="218" y="20" width="88" height="50" rx="3" fill="#7a9a6a"/><circle cx="230" cy="32" r="8" fill="#0006" stroke="#fff" stroke-width="2"/><rect x="218" y="76" width="60" height="6" rx="3" fill="currentColor" opacity=".5"/><rect x="18" y="112" width="88" height="50" rx="3" fill="#b4664a"/><circle cx="30" cy="124" r="8" fill="#0006" stroke="#fff" stroke-width="2"/><rect x="18" y="168" width="60" height="6" rx="3" fill="currentColor" opacity=".5"/><rect x="118" y="112" width="88" height="50" rx="3" fill="#3f5b7a"/><circle cx="130" cy="124" r="8" fill="#d9b86c" stroke="#fff" stroke-width="2"/><rect x="118" y="168" width="60" height="6" rx="3" fill="currentColor" opacity=".5"/><rect x="218" y="112" width="88" height="50" rx="3" fill="#a98a6d"/><circle cx="230" cy="124" r="8" fill="#0006" stroke="#fff" stroke-width="2"/><rect x="218" y="168" width="60" height="6" rx="3" fill="currentColor" opacity=".5"/></svg></div><div><span class="num">1</span><h3>Pick what you love</h3><p>Browse, search and tick paintings, or press “select all” on a whole category. Open one to preview a matte style and colour on it, or press <b>Show first</b> to have the TV display it first.</p></div></li><li><div class="ill"><svg viewBox="0 0 320 200" aria-hidden="true"><rect x="40" y="70" width="240" height="60" rx="30" fill="#d9b86c"/><text x="160" y="107" text-anchor="middle" font-family="Inter,sans-serif" font-size="22" font-weight="600" fill="#141210">Send to my TV</text><path d="M232 150 l14 26 6-10 12 0z" fill="currentColor"/><text x="160" y="40" text-anchor="middle" font-family="Inter,sans-serif" font-size="15" fill="currentColor" opacity=".7">picks + mattes copied ✓</text></svg></div><div><span class="num">2</span><h3>Press “Send to my TV”</h3><p>It copies a ready-made set of instructions with your picks, mattes and slideshow choice. Nothing is sent anywhere yet.</p></div></li><li><div class="ill"><svg viewBox="0 0 320 200" aria-hidden="true"><rect x="20" y="20" width="280" height="160" rx="10" fill="#1c1916" stroke="#4a443c"/><circle cx="40" cy="38" r="5" fill="#e0675a"/><circle cx="56" cy="38" r="5" fill="#e3b341"/><circle cx="72" cy="38" r="5" fill="#5fb35f"/><text x="36" y="80" font-family="ui-monospace,monospace" font-size="14" fill="#d9b86c">&gt; Help me upload art to</text><text x="36" y="102" font-family="ui-monospace,monospace" font-size="14" fill="#efe9de">  my Samsung Frame TV…</text><text x="36" y="134" font-family="ui-monospace,monospace" font-size="13" fill="#9d9587">Found Frame “livingroom” ✓</text><text x="36" y="156" font-family="ui-monospace,monospace" font-size="13" fill="#9d9587">Uploading 24 of 60…</text></svg></div><div><span class="num">3</span><h3>Paste it into Claude Code</h3><p>Open <a href="https://claude.com/claude-code">Claude Code</a> on a computer on the same Wi‑Fi as the TV, paste, and press Enter. It downloads the 4K files, finds your Frame and starts uploading, telling you what it's doing as it goes.</p></div></li><li><div class="ill"><svg viewBox="0 0 320 200" role="img" aria-hidden="true"><rect x="20" y="14" width="280" height="160" rx="4" fill="#e9e3d7" stroke="#2d2924" stroke-width="6"/><rect x="80" y="56" width="160" height="76" rx="6" fill="#fff" stroke="#bbb"/><text x="160" y="84" text-anchor="middle" font-family="Inter,sans-serif" font-size="13" fill="#222">FrameArtUploader wants</text><text x="160" y="100" text-anchor="middle" font-family="Inter,sans-serif" font-size="13" fill="#222">to connect</text><rect x="122" y="108" width="76" height="18" rx="9" fill="#2f6fd6"/><text x="160" y="121" text-anchor="middle" font-family="Inter,sans-serif" font-size="11" fill="#fff">Allow</text><rect x="140" y="178" width="40" height="8" rx="2" fill="#2d2924"/></svg></div><div><span class="num">4</span><h3>Press Allow on the TV, once</h3><p>The first time, your Frame asks whether to let the uploader connect. Press <b>Allow</b> with the remote. Your TV remembers this.</p></div></li><li><div class="ill"><svg viewBox="0 0 320 200" role="img" aria-hidden="true"><rect x="20" y="14" width="280" height="160" rx="4" fill="#e9e3d7" stroke="#2d2924" stroke-width="6"/><rect x="26" y="20" width="268" height="148" fill="#46617a"/><path d="M26 130 Q90 70 150 110 T294 90 V168 H26z" fill="#f2ede4"/><path d="M26 150 Q120 110 200 140 T294 128 V168 H26z" fill="#cfd9e0"/><circle cx="240" cy="52" r="14" fill="#f2ede4" opacity=".85"/><rect x="140" y="178" width="40" height="8" rx="2" fill="#2d2924"/></svg></div><div><span class="num">5</span><h3>Enjoy</h3><p>Your picks appear in Art Mode › My Photos with the mattes you chose, and the slideshow starts if you set one. Later, ask Claude Code to show a different picture, change mattes or remove pictures.</p></div></li></ol><div class="gcta"><button class="big" id="gGo">Start picking</button><button class="big ghost" id="gSend">Copy upload prompt now</button></div><h2>Questions</h2><div class="faq"><details><summary>What do I need?</summary><p>A Samsung Frame TV, a Mac or Windows computer on the same Wi‑Fi, and Claude Code, which needs a Claude plan. Everything else, including the Python tools that talk to the TV, Claude Code installs for you.</p></details><details><summary>I don't have Claude Code</summary><p>Download the 4K files from the downloads page (the “Download 4K” button at the bottom of the gallery), where they’re zipped by style. To grab a single painting, open it and press “Download 4K”. Copy them to a USB stick formatted as exFAT, plug it into the TV or One Connect box, and import them under Art Mode › My Photos. The SmartThings phone app also works for a few at a time (Art Mode › Add your photos).</p></details><details><summary>Why can't this page send to the TV itself?</summary><p>Web pages are blocked from reaching devices on your home network, which is a browser security rule. The upload has to run on a computer in your home, and that is what Claude Code does for you.</p></details><details><summary>How many fit on my TV?</summary><p>Frames from around 2022 and earlier have limited space for your own photos, so a few hundred 4K images is a safe start. If the TV fills up, the upload stops on its own and tells you how many made it.</p></details><details><summary>It can't find my TV</summary><p>Make sure the TV is on (Art Mode is fine) and on the same Wi‑Fi as the computer. You can tell Claude Code the TV's address, found on the TV under Settings › General › Network › Network Status.</p></details><details><summary>Can I change the matte later?</summary><p>Yes. On the TV, open Art Mode › My Photos, select a picture and choose Change Matte. You can also ask Claude Code to change one or all of them.</p></details><details><summary>Is this art free to use?</summary><p>Yes. Every work is in the public domain, from the open-access collections of the Art Institute of Chicago, the Cleveland Museum of Art and Wikimedia Commons.</p></details></div></div></div>
+<p class="visits">__NOTE__</p>
 <div class="toast" id="toast"></div>
 
 <script type="application/json" id="promptTpl">__PROMPT__</script>
 <script>
 {
 const DRIVE = "https://github.com/aryaxt/frame-art/releases/tag/images-v1";
-// The website loads the list and previews from the online catalog (SITE is its address), so new art needs no
-// new version. In the claude.ai artifact SITE is null: it can't load from other sites, so it carries its own copy.
-const SITE = __SITE__;
-let ZIPS = __ZIPS__, base = "https://firebasestorage.googleapis.com/v0/b/frame-art-app.firebasestorage.app/o/", paths = { image: "images/{id}.jpg" };
+// Everything comes from the online catalog, so new art needs no new version of this page.
+const CATALOG = "__CATALOG__";
+let ZIPS = [], CATS = [], base = "", paths = {};
 const remote = (kind, id) => base + encodeURIComponent(paths[kind].replace("{id}", id)) + "?alt=media";
 const ZIPURL = n => `https://github.com/aryaxt/frame-art/releases/download/images-v1/${n}`;
 // Works that aren't in a download zip yet aren't on GitHub either: those come from the catalog's own storage.
 const IMG4K = a => a.z === undefined ? remote("image", a.id) : `https://github.com/aryaxt/frame-art/releases/download/images-v1/${a.id}.jpg`;
-let CATS = __CATS__;
 const HERO = ["The Hunters in the Snow","The Great Wave off Kanagawa","The Starry Night"];
 const KEY = "frameArtPicks";
 const $ = id => document.getElementById(id);
@@ -335,17 +339,7 @@ $("dl").addEventListener("click", e => { if (e.target.id === "dl") closeDl(); co
 addEventListener("keydown", e => { if (e.key === "Escape" && $("dl").classList.contains("open")) closeDl(); });
 const chips = () => $("chips").innerHTML = ['<button class="chip on" data-c="-1">All</button>', ...CATS.map((c, i) => `<button class="chip" data-c="${i}">${esc(c)}</button>`)].join("");
 
-const bundles = {};
-const wait = ms => new Promise(r => setTimeout(r, ms));
-async function getBundle(n) {
-  for (let i = 0; i < 4; i++) {
-    try { const r = await fetch(`p/${String(n).padStart(2, "0")}.json`); if (r.ok) return await r.json(); } catch (e) {}
-    await wait(800 * 2 ** i);
-  }
-  throw new Error("bundle " + n);
-}
-const bundle = n => bundles[n] ??= getBundle(n).catch(() => { delete bundles[n]; return null; });
-const img = (id, kind = "thumb") => SITE ? Promise.resolve(remote(paths[kind] ? kind : "thumb", id)) : bundle(Math.floor((+id - 1) / 50)).then(b => b && b[id] ? "data:image/jpeg;base64," + b[id] : "");
+const img = (id, kind = "thumb") => Promise.resolve(remote(paths[kind] ? kind : "thumb", id));
 const io = new IntersectionObserver(es => es.forEach(e => {
   if (!e.isIntersecting) return; io.unobserve(e.target);
   img(e.target.dataset.id).then(s => { if (s) e.target.src = s; else setTimeout(() => e.target.isConnected && io.observe(e.target), 4000); });
@@ -517,7 +511,9 @@ addEventListener("keydown", e => { if (e.key === "Escape" && location.hash === "
 addEventListener("claude:export", e => e.detail.setRows("#main", art.map(a => ({ Title: a.t, Artist: a.a, Category: CATS[a.c], File: a.f, Picked: picks.has(a.f) ? "yes" : "" }))));
 
 const load = u => fetch(u, { cache: "no-cache" }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
-(SITE ? load(SITE).then(c => { CATS = c.categories; ZIPS = c.zips; base = c.base; paths = c.paths; return c.art; }) : load("art.json")).then(d => {
+load(CATALOG).then(c => {
+  CATS = c.categories; ZIPS = c.zips; base = c.base; paths = c.paths;
+  const d = c.art;
   chips();
   art = d.map(a => ({ ...a, k: (a.t + " " + a.a + " " + CATS[a.c]).toLowerCase() }));
   $("sTotal").textContent = art.length;
@@ -529,6 +525,8 @@ const load = u => fetch(u, { cache: "no-cache" }).then(r => { if (!r.ok) throw n
 }).catch(() => { $("main").innerHTML = '<p class="empty">The collection could not load. Reload the page to try again.</p>'; });
 /* ---- Get the app: pick the right download for this machine ---- */
 const APPREL = "https://github.com/aryaxt/frame-art/releases/download/app-v1/";
+// Counts app and picture downloads as events (only when visit counting is on).
+addEventListener("click", e => { const a = e.target.closest && e.target.closest("a[href]"); if (!a || !window.gtag) return; const f = a.href.split("/").pop().split("?")[0]; if (/\.(dmg|exe)$/.test(f)) gtag("event", "app_download", { file: f }); else if (/\.(jpg|zip)$/.test(f)) gtag("event", "art_download", { file: decodeURIComponent(f) }); });
 const APPS = { mac: ["Mac (Apple chip)", "Frame-Art-Mac-Apple-chip.dmg"], intel: ["Mac (Intel)", "Frame-Art-Mac-Intel.dmg"], win: ["Windows", "Frame-Art-Windows.exe"] };
 async function detectMachine() {
   const ua = navigator.userAgent, pf = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || "";

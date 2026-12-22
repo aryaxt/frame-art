@@ -2,15 +2,15 @@
 
 Public-domain paintings, plus a clearly labelled AI Generated section, as 4K images for the Samsung Frame TV, plus two ways to use them:
 
-1. **The gallery**: a public claude.ai artifact where anyone can browse, download, or get the app.
-   https://claude.ai/artifact/WznRH3G8gxGBToBJNdyhv3 (slug `f2ea67fd-8889-4cbe-9374-234932ebe404`, title "Frame TV Art Collection")
+1. **The gallery**: a public website, basically the web version of the app, where anyone can browse, download, or get the app.
+   https://frame-art-app.web.app (Firebase Hosting, project `frame-art-app`). It used to be a claude.ai artifact (slug `f2ea67fd-8889-4cbe-9374-234932ebe404`), which now only says it moved: `gallery/moved.html`.
 2. **The Frame Art app** (Mac and Windows): a small local app that sends paintings, and your own photos, straight to the TV over Wi‑Fi.
 
 ## Every change goes to every platform
 
-Frame Art ships on several platforms: the **gallery artifact**, **Mac**, **Windows**, **iOS** (iPhone, iPad, iPhone Duo) and, later, **Android**. Any change to the catalog, the paintings, where images are hosted, a feature, a wording or the look must be made on all of them in the same piece of work, or listed as a follow-up for each one left out. Before calling a change done, go through this list and say for each platform: updated, not affected, or still to do.
+Frame Art ships on several platforms: the **gallery website**, **Mac**, **Windows**, **iOS** (iPhone, iPad, iPhone Duo) and, later, **Android**. Any change to the catalog, the paintings, where images are hosted, a feature, a wording or the look must be made on all of them in the same piece of work, or listed as a follow-up for each one left out. Before calling a change done, go through this list and say for each platform: updated, not affected, or still to do.
 
-- Catalog and images: one shared source, the catalog on Firebase Storage (`tools/publish_catalog.py`). iOS and the Mac/Windows app (1.3.1 and later) load the list, categories and previews from it, so **adding art needs no app release**. Never hardcode the list, category names or counts in a client. The gallery as a website (`dist/site`, Firebase Hosting) loads it too. The gallery artifact can't fetch from other sites, so it is the one place that shows new art only after a rebuild and republish.
+- Catalog and images: one shared source, the catalog on Firebase Storage (`tools/publish_catalog.py`). iOS and the Mac/Windows app (1.3.1 and later) load the list, categories and previews from it, so **adding art needs no app release**. Never hardcode the list, category names or counts in a client. The gallery website loads it too, so it needs deploying only when the page itself changes.
 - UI and wording: the gallery (`gallery/page.html`), the desktop app (`frameart/ui/`) and the mobile apps are separate code, so a change has to be made in each.
 - Branding (colours, fonts, icon) is shared. Change the tokens everywhere at once.
 
@@ -22,11 +22,12 @@ Frame Art ships on several platforms: the **gallery artifact**, **Mac**, **Windo
 | `frameart/tv.py` | Talking to the TV: discovery, pairing, upload, show, matte, slideshow, delete. |
 | `frameart/ui/` | The app's page (`index.html`, `app.js`, `app.css`), `catalog.json` (offline copy of the catalog, written by `publish_catalog.py`), and previews `t/<id>.jpg` (560×315). |
 | `frameart/catalog.py` | Loads the online catalog at start and every 6 hours, keeps the last good copy, falls back to the one inside the app. |
-| `gallery/page.html` | The gallery page template. `__PROMPT__`, `__ZIPS__` and `__CATS__` are filled in at build time. |
+| `gallery/page.html` | The gallery page template. The `__NAME__` placeholders are filled in at build time. |
+| `gallery/site.json` | The site's address and Google Analytics id (empty turns visit counting off). |
 | `gallery/categories.json` | Category names, in index order. The only place they are listed: add new ones at the end. |
 | `gallery/upload-prompt.md` | Instructions copied by the gallery's "Use Claude Code?" option, for people who send art with an AI assistant. |
 | `gallery/art.json`, `gallery/previews/` | The gallery's painting list (it has a `z` zip index field) and 800×450 previews. |
-| `tools/build_gallery.py` | Builds `dist/gallery/` for the artifact (index.html, art.json, `p/NN.json` preview bundles) and `dist/site/` for the website (one page that loads everything online). |
+| `tools/build_gallery.py` | Builds the website into `dist/site/`. |
 | `tools/fetch_paintings.py` | Downloads candidates from Wikimedia Commons, applies the fit rule, writes 3840×2160 JPEGs. |
 | `tools/add_ai_art.py` | Adds new AI art in one step: fits, checks, numbers, previews, list, publish. |
 | `tools/smoke_app.py` | Run by the build: starts the packaged app and fails the build if it can't load the online catalog. |
@@ -42,7 +43,7 @@ AI works: ids from 2001, `a` is `AI · <Style>`, `f` is `AI Generated/<Title>.jp
 
 - **Full-size images**: GitHub release `images-v1` on aryaxt/frame-art. Each painting is `<id>.jpg`, plus category zips (`Oil-Paintings-part-01-of-09.zip` …) and `art.json`. URL pattern: `https://github.com/aryaxt/frame-art/releases/download/images-v1/<file>`.
 - **App downloads**: release `app-v1`: `Frame-Art-Mac-Apple-chip.dmg`, `Frame-Art-Mac-Intel.dmg`, `Frame-Art-Windows.exe`. The gallery links to these exact names, so keep them stable and replace the files in place (`--clobber`).
-- **The gallery**: the claude.ai artifact above. It is **public**: every publish needs `shared_live: "public"` and `artifact_title: "Frame TV Art Collection"`.
+- **The gallery**: Firebase Hosting, from `dist/site/`. Visits are counted in Google Analytics; app and picture downloads are the events `app_download` and `art_download`. GitHub also counts app downloads per file, but replacing a file resets its count.
 
 ## Rules for adding paintings
 
@@ -80,10 +81,7 @@ Do all of the steps below that apply; skipping one leaves the gallery, app and d
   3. Add previews: `gallery/previews/<id>.jpg` at 800×450 and `frameart/ui/t/<id>.jpg` at 560×315.
   4. Update the count in `gallery/upload-prompt.md`, `README.md` and the release notes.
   5. Run `python3 -I tools/publish_catalog.py <folder with the new JPEGs>` (needs `gcloud` signed in). Every app picks the change up by itself.
-  6. Rebuild and publish the gallery.
-- **Gallery change**:
-  1. Edit `gallery/page.html`, then run `python3 -I tools/build_gallery.py`.
-  2. Publish `dist/gallery/` to the artifact with the claude-artifacts tools: `publish_files`, patch mode, with only the changed files listed.
+- **Gallery change**: edit `gallery/page.html`, then build and deploy the website as above.
 - **App change**:
   1. Edit `frameart/`.
   2. Bump `VERSION` in `server.py` and `CFBundleShortVersionString` in `FrameArt.spec`.
@@ -112,9 +110,8 @@ Do all of the steps below that apply; skipping one leaves the gallery, app and d
 - **Discovery**: SSDP sent several times, plus a /24 scan of ports 8001 and 8002, plus TVs seen before. A TV counts as a Frame if `http://<ip>:8001/api/v2/` reports `FrameTVSupport: true`. A TV that is fully off doesn't answer; Art Mode is fine.
 - The TV handles one art request at a time, so `Frame` serialises calls with a lock.
 
-## Gallery (artifact) constraints
+## Gallery notes
 
-- The artifact's CSP blocks fetching from other sites, so previews ship inside it as `p/NN.json`: base64 JPEGs for ids NN×50+1 … NN×50+50, lazy-loaded with retries. Links that navigate to GitHub are fine.
 - Visitor selections ("picks") live in each visitor's own browser (localStorage), not on a server.
 - The page detects the visitor's machine (Mac Apple chip, Mac Intel, Windows, phone) to pick the right download. Phones get the "download, then SmartThings" path.
 - Keep it mobile-friendly: check at 375 px wide (one-row bottom bar, sideways-scrolling filters, swipe in the viewer).

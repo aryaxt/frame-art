@@ -6,8 +6,7 @@ Usage: python3 -I tools/publish_catalog.py <folder with the NEW full-size <id>.j
 Every app (iOS, Android, Mac, Windows) loads the collection from here at launch, so adding a
 picture is: put its JPEG and previews in place, update gallery/art.json, run this script.
 No app rebuild is needed. New categories go at the end of gallery/categories.json. The folder only
-needs full-size files the bucket doesn't have yet. The gallery artifact still bundles its previews (its CSP blocks other
-sites), so rebuild and republish it too (see CLAUDE.md, "Every change goes to every platform").
+needs full-size files the bucket doesn't have yet. The gallery website loads it too.
 
 Bucket layout (gs://frame-art-app.firebasestorage.app, public read via storage.rules):
   catalog/catalog.json   the list; `version` goes up by one whenever the list changes
