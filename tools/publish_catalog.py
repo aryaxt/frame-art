@@ -13,6 +13,7 @@ Bucket layout (gs://frame-art-app.firebasestorage.app, public read via storage.r
   catalog/catalog.json   the list; `version` goes up by one whenever the list changes
   images/<id>.jpg        3840x2160 full image
   thumbs/<id>.jpg        560x315 preview (frameart/ui/t)
+  previews/<id>.jpg      800x450 preview (gallery/previews), for the website's viewer
   previews/<NN>.zip      thumbs for ids NN*50+1 .. NN*50+50, so a phone can fetch 50 at once
 Read URL for a path p: CATALOG_BASE + quote(p, safe="") + "?alt=media"
 Uploads use your own gcloud login; nothing in the apps can write.
@@ -84,7 +85,7 @@ def build_catalog(art):
     new = {
         "count": len(entries),
         "base": CATALOG_BASE,
-        "paths": {"image": "images/{id}.jpg", "thumb": "thumbs/{id}.jpg", "previews": "previews/{p}.zip"},
+        "paths": {"image": "images/{id}.jpg", "thumb": "thumbs/{id}.jpg", "previews": "previews/{p}.zip", "view": "previews/{id}.jpg"},
         "categories": json.loads((ROOT / "gallery" / "categories.json").read_text()),
         "zips": [z | {"url": ZIP_BASE + z["n"]} for z in zips],
         "art": entries,
@@ -120,6 +121,9 @@ def main():
         sys.exit(f"missing full image or thumb for {len(missing)} ids, e.g. {missing[:5]}")
     upload([full / f"{a['id']}.jpg" for a in art if f"{a['id']}.jpg" not in have_img or a["id"] in forced], "images", LONG, dry)
     upload([thumbs / f"{a['id']}.jpg" for a in art if f"{a['id']}.jpg" not in have_th or a["id"] in forced], "thumbs", LONG, dry)
+
+    views, have_view = ROOT / "gallery" / "previews", remote_names("previews")
+    upload([views / f"{a['id']}.jpg" for a in art if f"{a['id']}.jpg" not in have_view or a["id"] in forced], "previews", LONG, dry)
 
     # Preview bundles: rebuilt every time (small), uploaded every time.
     groups = {}

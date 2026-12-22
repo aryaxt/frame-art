@@ -282,10 +282,15 @@ section h2 .sa{font:500 13px Inter,sans-serif;background:none;border:0;color:var
 <script>
 {
 const DRIVE = "https://github.com/aryaxt/frame-art/releases/tag/images-v1";
-const ZIPS = __ZIPS__;
+// The website loads the list and previews from the online catalog (SITE is its address), so new art needs no
+// new version. In the claude.ai artifact SITE is null: it can't load from other sites, so it carries its own copy.
+const SITE = __SITE__;
+let ZIPS = __ZIPS__, base = "https://firebasestorage.googleapis.com/v0/b/frame-art-app.firebasestorage.app/o/", paths = { image: "images/{id}.jpg" };
+const remote = (kind, id) => base + encodeURIComponent(paths[kind].replace("{id}", id)) + "?alt=media";
 const ZIPURL = n => `https://github.com/aryaxt/frame-art/releases/download/images-v1/${n}`;
-const IMG4K = id => `https://github.com/aryaxt/frame-art/releases/download/images-v1/${id}.jpg`;
-const CATS = __CATS__;
+// Works that aren't in a download zip yet aren't on GitHub either: those come from the catalog's own storage.
+const IMG4K = a => a.z === undefined ? remote("image", a.id) : `https://github.com/aryaxt/frame-art/releases/download/images-v1/${a.id}.jpg`;
+let CATS = __CATS__;
 const HERO = ["The Hunters in the Snow","The Great Wave off Kanagawa","The Starry Night"];
 const KEY = "frameArtPicks";
 const $ = id => document.getElementById(id);
@@ -303,13 +308,13 @@ try { picks = new Set(JSON.parse(localStorage.getItem(KEY) || "[]")); } catch (e
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify([...picks])); } catch (e) {} };
 
 $("driveLink").href = DRIVE; $("dlAll").href = DRIVE;
-const zipLink = i => { const z = ZIPS[i]; const nm = z.n.replace(/\.zip$/, "").replace(/-part-0?(\d+)-of-0?(\d+)/, " (part $1 of $2)").replace(/-and-/g, " & ").replace(/-/g, " "); return `<a href="${ZIPURL(z.n)}" target="_blank" rel="noopener">${esc(nm)}<small>${z.k} paintings · ${z.mb} MB</small></a>`; };
+const zipLink = i => { const z = ZIPS[i]; const nm = z.n.replace(/\.zip$/, "").replace(/-part-0?(\d+)-of-0?(\d+)/, " (part $1 of $2)").replace(/-and-/g, " & ").replace(/-/g, " "); return `<a href="${ZIPURL(z.n)}" target="_blank" rel="noopener">${esc(nm)}<small>${z.k} pictures · ${z.mb} MB</small></a>`; };
 function openDl() {
   const mine = art.filter(a => picks.has(a.f));
   if (mine.length) {
     $("dlT").textContent = `Download your ${mine.length} pick${mine.length > 1 ? "s" : ""} in 4K`;
     $("dlWhy").textContent = "Each file is a 3840×2160 JPEG, about 2 MB, named by its number in the collection.";
-    $("dlPicks").innerHTML = `<div class="dll">${mine.map(a => `<div><span>${esc(a.t)} <small>· ${esc(a.a)}</small></span><a href="${IMG4K(a.id)}" target="_blank" rel="noopener" aria-label="Download ${esc(a.t)}">Download</a></div>`).join("")}</div>`;
+    $("dlPicks").innerHTML = `<div class="dll">${mine.map(a => `<div><span>${esc(a.t)} <small>· ${esc(a.a)}</small></span><a href="${esc(IMG4K(a))}" target="_blank" rel="noopener" aria-label="Download ${esc(a.t)}">Download</a></div>`).join("")}</div>`;
     const zs = [...new Set(mine.map(a => a.z))].filter(z => z !== undefined).sort((x, y) => x - y);
     $("dlZh").textContent = "Or get them in zips";
     $("dlZwhy").textContent = `Your picks are in ${zs.length} zip file${zs.length > 1 ? "s" : ""} (${zs.reduce((t, z) => t + ZIPS[z].mb, 0)} MB). The zips also include other pictures from the same style.`;
@@ -328,7 +333,7 @@ const closeDl = () => { $("dl").classList.remove("open"); document.body.style.ov
 $("driveBtn").onclick = openDl; $("dlDone").onclick = closeDl;
 $("dl").addEventListener("click", e => { if (e.target.id === "dl") closeDl(); const a = e.target.closest(".dll a"); if (a) a.classList.add("done"); });
 addEventListener("keydown", e => { if (e.key === "Escape" && $("dl").classList.contains("open")) closeDl(); });
-$("chips").innerHTML = ['<button class="chip on" data-c="-1">All</button>', ...CATS.map((c, i) => `<button class="chip" data-c="${i}">${esc(c)}</button>`)].join("");
+const chips = () => $("chips").innerHTML = ['<button class="chip on" data-c="-1">All</button>', ...CATS.map((c, i) => `<button class="chip" data-c="${i}">${esc(c)}</button>`)].join("");
 
 const bundles = {};
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -340,7 +345,7 @@ async function getBundle(n) {
   throw new Error("bundle " + n);
 }
 const bundle = n => bundles[n] ??= getBundle(n).catch(() => { delete bundles[n]; return null; });
-const img = id => bundle(Math.floor((+id - 1) / 50)).then(b => b && b[id] ? "data:image/jpeg;base64," + b[id] : "");
+const img = (id, kind = "thumb") => SITE ? Promise.resolve(remote(paths[kind] ? kind : "thumb", id)) : bundle(Math.floor((+id - 1) / 50)).then(b => b && b[id] ? "data:image/jpeg;base64," + b[id] : "");
 const io = new IntersectionObserver(es => es.forEach(e => {
   if (!e.isIntersecting) return; io.unobserve(e.target);
   img(e.target.dataset.id).then(s => { if (s) e.target.src = s; else setTimeout(() => e.target.isConnected && io.observe(e.target), 4000); });
@@ -403,8 +408,8 @@ $("clearAll").addEventListener("click", () => { if (!picks.size) return; picks.c
 
 function openLb(i) { if (i < 0) return; cur = i; showLb(); $("lb").classList.add("open"); $("lbX").focus(); }
 function showLb() {
-  const a = view[cur]; $("lbImg").removeAttribute("src"); img(a.id).then(s => { if (view[cur] === a) $("lbImg").src = s; }); $("lbImg").alt = `${a.t} by ${a.a}`;
-  $("lbDl").href = IMG4K(a.id); $("lbDl").setAttribute("aria-label", `Download ${a.t} in 4K`);
+  const a = view[cur]; $("lbImg").removeAttribute("src"); img(a.id, "view").then(s => { if (view[cur] === a) $("lbImg").src = s; }); $("lbImg").alt = `${a.t} by ${a.a}`;
+  $("lbDl").href = IMG4K(a); $("lbDl").setAttribute("aria-label", `Download ${a.t} in 4K`);
   $("lbT").textContent = a.t; $("lbA").textContent = `${a.a} · ${CATS[a.c]} · ${cur + 1} of ${view.length}`;
   const on = picks.has(a.f); $("lbPick").classList.toggle("on", on); $("lbPick").textContent = on ? "✓ Picked" : "Pick this";
   const o = cfg.per[a.f] || {}; $("lbStyle").value = o.s || ""; $("lbCol").value = o.c || "";
@@ -511,12 +516,14 @@ addEventListener("keydown", e => { if (e.key === "Escape" && location.hash === "
 
 addEventListener("claude:export", e => e.detail.setRows("#main", art.map(a => ({ Title: a.t, Artist: a.a, Category: CATS[a.c], File: a.f, Picked: picks.has(a.f) ? "yes" : "" }))));
 
-fetch("art.json").then(r => r.json()).then(d => {
+const load = u => fetch(u, { cache: "no-cache" }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+(SITE ? load(SITE).then(c => { CATS = c.categories; ZIPS = c.zips; base = c.base; paths = c.paths; return c.art; }) : load("art.json")).then(d => {
+  chips();
   art = d.map(a => ({ ...a, k: (a.t + " " + a.a + " " + CATS[a.c]).toLowerCase() }));
   $("sTotal").textContent = art.length;
   $("sArt").textContent = new Set(art.filter(a => CATS[a.c] !== "AI Generated").map(a => a.a)).size;
   const h = HERO.map(t => art.find(a => a.t === t)).find(Boolean) || art[0];
-  img(h.id).then(s => $("hero").style.backgroundImage = `url("${s}")`);
+  img(h.id, "view").then(s => $("hero").style.backgroundImage = `url("${s}")`);
   $("heroCap").textContent = `${h.t} — ${h.a}`;
   render();
 }).catch(() => { $("main").innerHTML = '<p class="empty">The collection could not load. Reload the page to try again.</p>'; });

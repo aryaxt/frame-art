@@ -7,6 +7,8 @@ Writes: dist/gallery/index.html, art.json, p/NN.json
   p/NN.json holds base64 previews for ids (NN*50+1)..(NN*50+50): the artifact's CSP blocks fetching
   images from other sites, so previews ship inside the artifact as JSON bundles, lazy-loaded.
 Then publish dist/gallery/ to the artifact (see CLAUDE.md, "Publishing").
+Also writes dist/site/index.html: the same page as a website that loads everything from the online
+catalog, so it only needs deploying when the page itself changes.
 """
 import base64
 import json
@@ -14,7 +16,8 @@ import shutil
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SRC, OUT = ROOT / "gallery", ROOT / "dist" / "gallery"
+SRC, OUT, SITE = ROOT / "gallery", ROOT / "dist" / "gallery", ROOT / "dist" / "site"
+CATALOG_URL = "https://firebasestorage.googleapis.com/v0/b/frame-art-app.firebasestorage.app/o/catalog%2Fcatalog.json?alt=media"
 
 
 def main():
@@ -29,7 +32,11 @@ def main():
     page = page.replace("__CATS__", json.dumps(json.loads((SRC / "categories.json").read_text())))
     zips = json.loads((SRC / "zips.meta.json").read_text())
     page = page.replace("__ZIPS__", json.dumps(zips))
-    (OUT / "index.html").write_text(page.replace("__PROMPT__", json.dumps(prompt).replace("</", "<\\/")))
+    assert "__SITE__" in page
+    page = page.replace("__PROMPT__", json.dumps(prompt).replace("</", "<\\/"))
+    (OUT / "index.html").write_text(page.replace("__SITE__", "null"))
+    SITE.mkdir(parents=True, exist_ok=True)
+    (SITE / "index.html").write_text(page.replace("__SITE__", json.dumps(CATALOG_URL)))
     art = json.loads((SRC / "art.json").read_text())
     shutil.copy(SRC / "art.json", OUT / "art.json")
     bundles = {}

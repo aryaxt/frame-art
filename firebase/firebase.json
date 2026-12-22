@@ -1,3 +1,10 @@
 {
-  "storage": { "rules": "storage.rules" }
+  "storage": { "rules": "storage.rules" },
+  "hosting": {
+    "public": "../dist/site",
+    "headers": [{ "source": "**", "headers": [
+      { "key": "Cache-Control", "value": "no-cache" },
+      { "key": "X-Content-Type-Options", "value": "nosniff" }
+    ] }]
+  }
 }

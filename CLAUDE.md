@@ -10,7 +10,7 @@ Public-domain paintings, plus a clearly labelled AI Generated section, as 4K ima
 
 Frame Art ships on several platforms: the **gallery artifact**, **Mac**, **Windows**, **iOS** (iPhone, iPad, iPhone Duo) and, later, **Android**. Any change to the catalog, the paintings, where images are hosted, a feature, a wording or the look must be made on all of them in the same piece of work, or listed as a follow-up for each one left out. Before calling a change done, go through this list and say for each platform: updated, not affected, or still to do.
 
-- Catalog and images: one shared source, the catalog on Firebase Storage (`tools/publish_catalog.py`). iOS and the Mac/Windows app (1.3.1 and later) load the list, categories and previews from it, so **adding art needs no app release**. Never hardcode the list, category names or counts in a client. The gallery artifact can't fetch from other sites, so it is the one place that must be rebuilt and republished for each batch.
+- Catalog and images: one shared source, the catalog on Firebase Storage (`tools/publish_catalog.py`). iOS and the Mac/Windows app (1.3.1 and later) load the list, categories and previews from it, so **adding art needs no app release**. Never hardcode the list, category names or counts in a client. The gallery as a website (`dist/site`, Firebase Hosting) loads it too. The gallery artifact can't fetch from other sites, so it is the one place that shows new art only after a rebuild and republish.
 - UI and wording: the gallery (`gallery/page.html`), the desktop app (`frameart/ui/`) and the mobile apps are separate code, so a change has to be made in each.
 - Branding (colours, fonts, icon) is shared. Change the tokens everywhere at once.
 
@@ -26,8 +26,9 @@ Frame Art ships on several platforms: the **gallery artifact**, **Mac**, **Windo
 | `gallery/categories.json` | Category names, in index order. The only place they are listed: add new ones at the end. |
 | `gallery/upload-prompt.md` | Instructions copied by the gallery's "Use Claude Code?" option, for people who send art with an AI assistant. |
 | `gallery/art.json`, `gallery/previews/` | The gallery's painting list (it has a `z` zip index field) and 800×450 previews. |
-| `tools/build_gallery.py` | Builds `dist/gallery/` (index.html, art.json, `p/NN.json` preview bundles). |
+| `tools/build_gallery.py` | Builds `dist/gallery/` for the artifact (index.html, art.json, `p/NN.json` preview bundles) and `dist/site/` for the website (one page that loads everything online). |
 | `tools/fetch_paintings.py` | Downloads candidates from Wikimedia Commons, applies the fit rule, writes 3840×2160 JPEGs. |
+| `tools/add_ai_art.py` | Adds new AI art in one step: fits, checks, numbers, previews, list, publish. |
 | `tools/smoke_app.py` | Run by the build: starts the packaged app and fails the build if it can't load the online catalog. |
 | `tools/build_zips.py` | Builds the download zips for a category from `gallery/art.json`. |
 | `tools/validate_images.py` | Checks images before they're added. Run it on every new batch. |
@@ -67,6 +68,9 @@ AI works: ids from 2001, `a` is `AI · <Style>`, `f` is `AI Generated/<Title>.jp
 - Same technical rules: exactly 3840×2160, `validate_images.py`, then look at every image at a decent size. Drop anything with a border, wall, canvas edge, signature, watermark or garbled lettering.
 
 ## Publishing a change
+
+- **New AI art, the short way**: generate, look at every image, write `new.json`, then `python3 -I tools/add_ai_art.py <folder>` on a machine with `gcloud` signed in, and commit. The apps and the website update by themselves. These works have no `z` and live on Firebase only, which every client handles.
+- **The website** needs deploying only when the page itself changes: `python3 -I tools/build_gallery.py`, then `firebase deploy --only hosting` from `firebase/`. The bucket needs `firebase/cors.json` applied once: `gcloud storage buckets update gs://frame-art-app.firebasestorage.app --cors-file=firebase/cors.json`.
 
 Do all of the steps below that apply; skipping one leaves the gallery, app and downloads out of step.
 

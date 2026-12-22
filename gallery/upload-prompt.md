@@ -1,12 +1,11 @@
 Help me upload art to my Samsung Frame TV over Wi-Fi. Work step by step, tell me what you're doing, and stop to ask me if anything is unclear.
 
-**The art:** 793 pictures (681 public-domain paintings and 112 original AI-generated works), 3840x2160 JPEGs with no matte, in this GitHub release:
-https://github.com/aryaxt/frame-art/releases/tag/images-v1
+**The art:** about 800 pictures (public-domain paintings, plus original AI-generated works labelled `AI`), 3840x2160 JPEGs with no matte. The current list, which grows over time, is here. Download it as `catalog.json`:
+https://firebasestorage.googleapis.com/v0/b/frame-art-app.firebasestorage.app/o/catalog%2Fcatalog.json?alt=media
 
-Release files (download URL: `https://github.com/aryaxt/frame-art/releases/download/images-v1/<file>`):
-- `art.json`: the catalogue. Each entry has `id` (e.g. `"0042"`), `a` (artist, or `AI · <style>` for AI-generated works), `t` (title), `c` (category number) and `f`, the path `Category/Artist - Title.jpg` (`AI Generated/Title.jpg` for AI works).
-- `<id>.jpg` (`0001.jpg` to `0804.jpg` with gaps, and `2001.jpg` to `2112.jpg` for AI works): each painting on its own, named by its `id` in `art.json`.
-- Zips by category, e.g. `Famous-Masterpieces.zip`, `Oil-Paintings-part-01-of-09.zip`. They unzip to `Frame Art/<Category>/Artist - Title.jpg`.
+- `art` is the list. Each entry has `id` (e.g. `"0042"`), `a` (artist, or `AI · <style>`), `t` (title), `c` (number of its category in `categories`) and `f`, the path `Category/Artist - Title.jpg` (`AI Generated/Title.jpg` for AI works).
+- Full-size image, first choice: `https://github.com/aryaxt/frame-art/releases/download/images-v1/<id>.jpg`. If that gives a 404, use `https://firebasestorage.googleapis.com/v0/b/frame-art-app.firebasestorage.app/o/images%2F<id>.jpg?alt=media`.
+- `zips` lists zips by category, each with its `url`. They unzip to `Frame Art/<Category>/Artist - Title.jpg`. An entry's `z` is the position of its zip in that list, counting from 0. The newest works may have no `z`: get those one by one.
 
 **0. Make sure Python is installed**
 The TV tools need Python 3.9 or newer. Check first, and install it yourself if it's missing or too old, without asking me to do it by hand:
@@ -18,8 +17,8 @@ The TV tools need Python 3.9 or newer. Check first, and install it yourself if i
 - Only install Python itself this way. Everything else goes into the project's virtual environment (step 3).
 
 **1. Get the images**
-- Make a working folder, e.g. `~/FrameArt`, and download `art.json` into it.
-- If I've given you picks (lines of `Category/Artist - Title.jpg`), match each line to the entry in `art.json` whose `f` equals it, and download only those `<id>.jpg` files into `~/FrameArt/images/`. Keep the `f` path next to each id so you can report names to me.
+- Make a working folder, e.g. `~/FrameArt`, and download `catalog.json` into it.
+- If I've given you picks (lines of `Category/Artist - Title.jpg`), match each line to the entry in `catalog.json` whose `f` equals it, and download only those `<id>.jpg` files into `~/FrameArt/images/`. Keep the `f` path next to each id so you can report names to me.
 - If I want whole categories or everything, download the matching zips and unzip them into the working folder instead.
 - Use `curl -L --fail --retry 3`, a few files at a time. If downloads keep failing, stop and tell me.
 
@@ -27,7 +26,7 @@ The TV tools need Python 3.9 or newer. Check first, and install it yourself if i
 Ask me which pictures I want before you upload anything. My answer will be one of:
 - "everything";
 - one or more category names;
-- a list I copied from the gallery, one `Category/Artist - Title.jpg` per line. Match those lines to `art.json` exactly.
+- a list I copied from the gallery, one `Category/Artist - Title.jpg` per line. Match those lines to `catalog.json` exactly.
 
 Tell me how many files that is and roughly how many MB, and wait for my OK.
 

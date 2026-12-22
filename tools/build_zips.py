@@ -20,7 +20,7 @@ def main():
     for n, meta in enumerate(json.loads((ROOT / "gallery" / "zips.meta.json").read_text())):
         if not meta["n"].startswith(prefix):
             continue
-        works = [a for a in art if a["z"] == n]
+        works = [a for a in art if a.get("z") == n]
         with zipfile.ZipFile(out / meta["n"], "w", zipfile.ZIP_STORED) as z:   # JPEGs don't compress further
             for a in works:
                 z.write(full / f"{a['id']}.jpg", f"Frame Art/{a['f']}")
