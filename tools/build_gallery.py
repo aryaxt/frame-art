@@ -1,4 +1,4 @@
-"""Build the gallery website into dist/site/.
+"""Build the gallery website into firebase/site/.
 
 Usage: python3 -I tools/build_gallery.py
 Reads gallery/page.html (template), gallery/upload-prompt.md (copied by "Send to my TV" > Claude Code) and
@@ -12,7 +12,7 @@ import shutil
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SRC, OUT = ROOT / "gallery", ROOT / "dist" / "site"
+SRC, OUT = ROOT / "gallery", ROOT / "firebase" / "site"
 CATALOG = "https://firebasestorage.googleapis.com/v0/b/frame-art-app.firebasestorage.app/o/catalog%2Fcatalog.json?alt=media"
 SHARE_IMAGE = "2001"   # shown when someone shares the link
 

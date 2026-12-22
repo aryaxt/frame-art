@@ -6,3 +6,5 @@ dist/
 .DS_Store
 run_dev.sh
 build_assets/icon.iconset/
+firebase/site/
+firebase/.firebase/

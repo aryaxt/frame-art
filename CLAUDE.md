@@ -27,7 +27,7 @@ Frame Art ships on several platforms: the **gallery website**, **Mac**, **Window
 | `gallery/categories.json` | Category names, in index order. The only place they are listed: add new ones at the end. |
 | `gallery/upload-prompt.md` | Instructions copied by the gallery's "Use Claude Code?" option, for people who send art with an AI assistant. |
 | `gallery/art.json`, `gallery/previews/` | The gallery's painting list (it has a `z` zip index field) and 800×450 previews. |
-| `tools/build_gallery.py` | Builds the website into `dist/site/`. |
+| `tools/build_gallery.py` | Builds the website into `firebase/site/`. |
 | `tools/fetch_paintings.py` | Downloads candidates from Wikimedia Commons, applies the fit rule, writes 3840×2160 JPEGs. |
 | `tools/add_ai_art.py` | Adds new AI art in one step: fits, checks, numbers, previews, list, publish. |
 | `tools/smoke_app.py` | Run by the build: starts the packaged app and fails the build if it can't load the online catalog. |
@@ -43,7 +43,7 @@ AI works: ids from 2001, `a` is `AI · <Style>`, `f` is `AI Generated/<Title>.jp
 
 - **Full-size images**: GitHub release `images-v1` on aryaxt/frame-art. Each painting is `<id>.jpg`, plus category zips (`Oil-Paintings-part-01-of-09.zip` …) and `art.json`. URL pattern: `https://github.com/aryaxt/frame-art/releases/download/images-v1/<file>`.
 - **App downloads**: release `app-v1`: `Frame-Art-Mac-Apple-chip.dmg`, `Frame-Art-Mac-Intel.dmg`, `Frame-Art-Windows.exe`. The gallery links to these exact names, so keep them stable and replace the files in place (`--clobber`).
-- **The gallery**: Firebase Hosting, from `dist/site/`. Visits are counted in Google Analytics; app and picture downloads are the events `app_download` and `art_download`. GitHub also counts app downloads per file, but replacing a file resets its count.
+- **The gallery**: Firebase Hosting, from `firebase/site/`. Visits are counted in Google Analytics; app and picture downloads are the events `app_download` and `art_download`. GitHub also counts app downloads per file, but replacing a file resets its count.
 
 ## Rules for adding paintings
 
