@@ -25,7 +25,7 @@ def main():
     old["art"] = old["art"][:5]
     (data / "catalog.json").write_text(json.dumps(old), encoding="utf-8")
     env = os.environ | {"HOME": str(home), "APPDATA": str(home), "FRAMEART_NO_BROWSER": "1",
-                        "SSL_CERT_FILE": str(home / "none.pem")}   # as on a customer's machine: no developer certificates
+                        "SSL_CERT_FILE": str(home / "none.pem"), "SSL_CERT_DIR": str(home / "none")}   # as on a customer's machine: no developer certificates
     app = subprocess.Popen([sys.argv[1]], env=env)
     n = None
     try:
