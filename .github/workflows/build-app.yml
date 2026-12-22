@@ -27,6 +27,9 @@ jobs:
           python-version: "3.12"
       - run: pip install -r requirements.txt pyinstaller
       - run: pyinstaller --noconfirm FrameArt.spec
+      - name: Check the packaged app loads the online catalog
+        shell: bash
+        run: python tools/smoke_app.py "${{ runner.os == 'macOS' && 'dist/Frame Art.app/Contents/MacOS/FrameArt' || 'dist/FrameArt.exe' }}"
       - name: Make the disk image
         if: runner.os == 'macOS'
         run: |

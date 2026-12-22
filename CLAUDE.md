@@ -28,6 +28,7 @@ Frame Art ships on several platforms: the **gallery artifact**, **Mac**, **Windo
 | `gallery/art.json`, `gallery/previews/` | The gallery's painting list (it has a `z` zip index field) and 800×450 previews. |
 | `tools/build_gallery.py` | Builds `dist/gallery/` (index.html, art.json, `p/NN.json` preview bundles). |
 | `tools/fetch_paintings.py` | Downloads candidates from Wikimedia Commons, applies the fit rule, writes 3840×2160 JPEGs. |
+| `tools/smoke_app.py` | Run by the build: starts the packaged app and fails the build if it can't load the online catalog. |
 | `tools/build_zips.py` | Builds the download zips for a category from `gallery/art.json`. |
 | `tools/validate_images.py` | Checks images before they're added. Run it on every new batch. |
 | `FrameArt.spec`, `.github/workflows/build-app.yml` | The app build (PyInstaller) and the GitHub Action that makes the downloads. |
