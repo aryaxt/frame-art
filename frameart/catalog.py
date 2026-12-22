@@ -7,14 +7,20 @@ import json
 import logging
 import os
 import re
+import ssl
 import threading
 import urllib.parse
 import urllib.request
+
+import certifi
 
 log = logging.getLogger("frameart")
 URL = os.environ.get("FRAMEART_CATALOG_URL", "https://firebasestorage.googleapis.com/v0/b/frame-art-app.firebasestorage.app/o/catalog%2Fcatalog.json?alt=media")
 REFRESH = 6 * 3600   # seconds between checks while the app is open
 RETRY = 600          # after a failed check
+# The packaged Mac app can't see the system's certificates, so every https request needs the bundled ones too.
+TLS = ssl.create_default_context()
+TLS.load_verify_locations(certifi.where())
 ID = re.compile(r"\d{4,6}")
 
 
@@ -73,7 +79,7 @@ class Catalog:
 
     def get(self, url, timeout=30):
         req = urllib.request.Request(url, headers={"User-Agent": self.agent})
-        with urllib.request.urlopen(req, timeout=timeout) as r:
+        with urllib.request.urlopen(req, timeout=timeout, context=TLS) as r:
             return r.read()
 
     def refresh(self):

@@ -10,7 +10,7 @@ Public-domain paintings, plus a clearly labelled AI Generated section, as 4K ima
 
 Frame Art ships on several platforms: the **gallery artifact**, **Mac**, **Windows**, **iOS** (iPhone, iPad, iPhone Duo) and, later, **Android**. Any change to the catalog, the paintings, where images are hosted, a feature, a wording or the look must be made on all of them in the same piece of work, or listed as a follow-up for each one left out. Before calling a change done, go through this list and say for each platform: updated, not affected, or still to do.
 
-- Catalog and images: one shared source, the catalog on Firebase Storage (`tools/publish_catalog.py`). iOS and the Mac/Windows app (1.3.0 and later) load the list, categories and previews from it, so **adding art needs no app release**. Never hardcode the list, category names or counts in a client. The gallery artifact can't fetch from other sites, so it is the one place that must be rebuilt and republished for each batch.
+- Catalog and images: one shared source, the catalog on Firebase Storage (`tools/publish_catalog.py`). iOS and the Mac/Windows app (1.3.1 and later) load the list, categories and previews from it, so **adding art needs no app release**. Never hardcode the list, category names or counts in a client. The gallery artifact can't fetch from other sites, so it is the one place that must be rebuilt and republished for each batch.
 - UI and wording: the gallery (`gallery/page.html`), the desktop app (`frameart/ui/`) and the mobile apps are separate code, so a change has to be made in each.
 - Branding (colours, fonts, icon) is shared. Change the tokens everywhere at once.
 
@@ -84,7 +84,7 @@ Do all of the steps below that apply; skipping one leaves the gallery, app and d
   2. Bump `VERSION` in `server.py` and `CFBundleShortVersionString` in `FrameArt.spec`.
   3. Bump the `?v=` on `app.css` and `app.js` in `ui/index.html`, or the app window keeps showing the old page.
   4. Push, then run `gh workflow run build-app.yml -f release=app-v1`.
-  5. Download the new dmg and test it before telling anyone it's out.
+  5. Download the new dmg and test it before telling anyone it's out. Check `frameart.log` has no "catalog refresh failed": the offline copy inside the app hides a broken connection.
 - **UI that exists in both**: the gallery (`gallery/page.html`) and the app (`frameart/ui/`) are separate pages. A UI change that should appear in both has to be made in both.
 
 ## Running and testing the app
