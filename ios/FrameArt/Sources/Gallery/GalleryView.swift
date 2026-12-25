@@ -43,14 +43,17 @@ struct GalleryView: View {
     var body: some View {
         ScrollViewReader { scroll in
             ScrollView {
-                LazyVStack(alignment: .leading, spacing: 0, pinnedViews: [.sectionHeaders]) {
+                VStack(alignment: .leading, spacing: 0) {
                     Hero(painting: heroPainting)
                     TypeTiles(filter: filter) { filter = $0 }
                         .padding(.horizontal, 20)
                         .padding(.top, 18)
                         .padding(.bottom, 8)
+                    // Only the results are lazy: a scroll target inside the lazy stack is gone once it's off screen.
                     Color.clear.frame(height: 0).id(Self.resultsID)
-                    Section { results } header: { currentType }
+                    LazyVStack(alignment: .leading, spacing: 0, pinnedViews: [.sectionHeaders]) {
+                        Section { results } header: { currentType }
+                    }
                 }
             }
             .sheet(isPresented: $choosingType) {
@@ -113,28 +116,35 @@ struct GalleryView: View {
 
     /// Stays at the top while scrolling: says which type is showing and opens the tiles to switch.
     private var currentType: some View {
-        HStack {
-            Button { choosingType = true } label: {
-                HStack(spacing: 9) {
-                    Image(systemName: "square.grid.2x2")
-                    Text(filter == .all ? "All" : title(for: filter)).lineLimit(1)
-                    Image(systemName: "chevron.down").font(.system(size: 12, weight: .semibold))
-                }
-                .font(Typeface.sans(15, weight: .semibold))
-                .padding(.horizontal, 16)
-                .frame(minHeight: 44)
-                .foregroundStyle(Palette.paper)
-                .background(Palette.ink, in: Capsule())
-            }
-            .buttonStyle(.plain)
-            .accessibilityHint("Choose a type of art")
-            Spacer()
-            Text("\(visible.count) shown").font(Typeface.sans(14)).foregroundStyle(Palette.mute)
+        let count = Text("\(visible.count) shown").font(Typeface.sans(14)).foregroundStyle(Palette.mute)
+        // With large text the count moves under the button, so the type's name isn't cut short.
+        return ViewThatFits(in: .horizontal) {
+            HStack { typeButton; Spacer(); count }
+            VStack(alignment: .leading, spacing: 6) { typeButton; count }
         }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 20)
         .padding(.vertical, 10)
         .background(Palette.paper)
         .overlay(alignment: .bottom) { Palette.line.frame(height: 1) }
+    }
+
+    private var typeButton: some View {
+        Button { choosingType = true } label: {
+            HStack(spacing: 9) {
+                Image(systemName: "square.grid.2x2")
+                Text(filter == .all ? "All" : title(for: filter)).lineLimit(1).minimumScaleFactor(0.7)
+                Image(systemName: "chevron.down").font(.system(size: 12, weight: .semibold))
+            }
+            .font(Typeface.sans(15, weight: .semibold))
+            .padding(.horizontal, 16)
+            .frame(minHeight: 44)
+            .foregroundStyle(Palette.paper)
+            .background(Palette.ink, in: Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint("Choose a type of art")
     }
 
     private func title(for f: Filter) -> String {

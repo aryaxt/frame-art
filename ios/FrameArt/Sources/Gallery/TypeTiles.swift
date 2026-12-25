@@ -7,10 +7,13 @@ struct TypeTiles: View {
     @Environment(Catalog.self) private var catalog
     @Environment(TVStore.self) private var tv
     @Environment(Selection.self) private var selection
+    /// Room for the longest word in a name ("Masterpieces"), so larger text gets fewer, wider tiles instead of broken words.
+    @ScaledMetric(relativeTo: .footnote) private var wordWidth: CGFloat = 88
 
     var body: some View {
         let types = catalog.types
-        LazyVGrid(columns: [GridItem(.adaptive(minimum: 100, maximum: 200), spacing: 12, alignment: .top)], alignment: .leading, spacing: 16) {
+        let width = max(100, wordWidth)
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: width, maximum: max(200, width)), spacing: 12, alignment: .top)], alignment: .leading, spacing: 16) {
             tile("All", catalog.paintings.count, .all) { mosaic(types.prefix(4).map(\.cover)) }
             if let new = catalog.paintings.first(where: { catalog.newIDs.contains($0.id) }) {
                 tile("New", catalog.newIDs.count, .new) { picture(new) }
