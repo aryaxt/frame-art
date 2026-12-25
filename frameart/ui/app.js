@@ -1,5 +1,5 @@
 {
-let CATS = [];   // category names; the list comes from the online catalog, never from this file
+let COVERS = [], CATS = [];   // category names; the list comes from the online catalog, never from this file
 const COLORS = { black: "#222221", neutral: "#898886", antique: "#e0dbd2", warm: "#e7e7df", polar: "#e8e6e7", sand: "#a49171", seafoam: "#5a6865", sage: "#aab08d", burgandy: "#62272e", navy: "#27354a", apricot: "#efbc60", byzantine: "#885689", lavender: "#b6abb1", redorange: "#db6742", skyblue: "#69c0d3", turquoise: "#2e968d" };
 const STYLES = [["none", "No matte"], ["modernthin", "Modern thin"], ["modern", "Modern"], ["modernwide", "Modern wide"], ["flexible", "Flexible"], ["shadowbox", "Shadowbox"]];
 const PAD = { none: 0, modernthin: 3, modern: 6, modernwide: 10, flexible: 6, shadowbox: 6 };
@@ -30,7 +30,58 @@ async function api(path, body) {
 function toast(m) { const t = $("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("show"), 2600); }
 
 // ---------- gallery ----------
-const chips = () => { $("chips").innerHTML = ["All", ...CATS].map((c, i) => `<button class="chip${i - 1 === cat ? " on" : ""}" data-c="${i - 1}">${esc(c)}</button>`).join(""); };
+// Type tiles: one per category in the catalog, so a new category shows up by itself. Its picture is the
+// catalog's cover for it, or its first work.
+const ICONS = { star: "<svg aria-hidden=\"true\" width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9l-5.2 2.8 1-5.9L3.5 9.7l5.9-.8z\"/></svg>", tv: "<svg aria-hidden=\"true\" width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 5h18v12H3zM8 21h8M12 17v4\"/></svg>" };
+const typeKey = () => mine ? "mine" : ontv ? "ontv" : cat < 0 ? "all" : String(cat);
+const tile = (key, name, n, pic) => `<button class="tile" data-type="${key}">${pic}<span>${esc(name)} <small data-n="${key}">${n}</small></span></button>`;
+const thumb = id => `<img src="${esc(`t/${id}.jpg`)}" alt="">`;
+function tiles() {
+  const types = CATS.map((name, i) => {
+    const items = art.filter(a => a.c === i);
+    return { name, i, n: items.length, cover: (items.find(a => a.id === COVERS[i]) || items[0])?.id };
+  }).filter(t => t.n);
+  const html = [
+    tile("all", "All", art.length, `<span class="pic four">${types.slice(0, 4).map(t => thumb(t.cover)).join("")}</span>`),
+    ...types.map(t => tile(t.i, t.name, t.n, `<span class="pic">${thumb(t.cover)}</span>`)),
+    tile("mine", "Selected", "", '<span class="pic ico">' + ICONS.star + "</span>"),
+    tile("ontv", "On my TV", "", '<span class="pic ico">' + ICONS.tv + "</span>"),
+  ].join("");
+  document.querySelectorAll(".tiles").forEach(el => el.innerHTML = html);
+  paintTypes();
+}
+function paintTypes() {
+  const key = typeKey();
+  document.querySelectorAll(".tile").forEach(el => el.setAttribute("aria-pressed", el.dataset.type === key));
+  $("typeNow").textContent = key === "all" ? "All" : key === "mine" ? "Selected" : key === "ontv" ? "On my TV" : CATS[cat];
+  typeCounts();
+}
+function typeCounts() {
+  document.querySelectorAll('[data-n="mine"]').forEach(el => el.textContent = picks.size || "");
+  const n = art.filter(a => onTv.has(a.id)).length;
+  document.querySelectorAll('[data-n="ontv"]').forEach(el => el.textContent = n || "");
+}
+function setType(key) {
+  mine = key === "mine"; ontv = key === "ontv";
+  cat = /^\d+$/.test(key) ? +key : -1;
+  paintTypes(); render();
+}
+function openTypes(on) { $("typePanel").hidden = !on; $("typeBtn").setAttribute("aria-expanded", on); }
+$("typeBtn").onclick = () => openTypes($("typePanel").hidden);
+addEventListener("click", e => {
+  const t = e.target.closest(".tile");
+  if (t) {
+    const fromPanel = !!t.closest("#typePanel");
+    setType(t.dataset.type);
+    if (fromPanel) {
+      openTypes(false); $("typeBtn").focus({ preventScroll: true });
+      // Start at the top of the new list, not halfway down it.
+      const top = $("main").offsetTop - document.querySelector(".tools").offsetHeight;
+      if (scrollY > top) scrollTo(0, top);
+    }
+  } else if (!e.target.closest(".tools")) openTypes(false);
+});
+addEventListener("keydown", e => { if (e.key === "Escape" && !$("typePanel").hidden) { openTypes(false); $("typeBtn").focus(); } });
 const styleOpts = STYLES.map(([v, t]) => `<option value="${v}">${t}</option>`).join("");
 $("dStyle").innerHTML = styleOpts;
 $("lbStyle").innerHTML = styleOpts;
@@ -57,6 +108,7 @@ function setPick(id, on) {
   if (el) { el.classList.toggle("on", on); el.querySelector(".tick").setAttribute("aria-pressed", on); }
 }
 function bar() {
+  typeCounts();
   const n = picks.size, fresh = [...picks].filter(id => !onTv.has(id)).length;
   $("nSel").textContent = `${n} selected`;
   $("nSel").hidden = !n; $("clearAll").hidden = !n; $("hint").hidden = !!n;
@@ -88,9 +140,6 @@ $("main").addEventListener("click", e => {
     view.filter(a => a.c === ci).forEach(a => on ? picks.add(a.id) : picks.delete(a.id)); savePicks(); render();
   }
 });
-$("chips").addEventListener("click", e => { const b = e.target.closest(".chip"); if (!b) return; cat = +b.dataset.c; document.querySelectorAll("#chips .chip").forEach(x => x.classList.toggle("on", x === b)); render(); });
-$("mine").onclick = () => { mine = !mine; $("mine").classList.toggle("on", mine); render(); };
-$("ontv").onclick = () => { ontv = !ontv; $("ontv").classList.toggle("on", ontv); render(); };
 $("q").addEventListener("input", render);
 $("clearAll").onclick = () => { picks.clear(); savePicks(); render(); };
 
@@ -268,12 +317,12 @@ let catV = null;
 async function loadCatalog() {
   const d = await (await fetch("catalog.json")).json();
   const open = $("lb").classList.contains("open") ? view[cur]?.id : null;
-  catV = d.version; CATS = d.categories;
+  catV = d.version; CATS = d.categories; COVERS = d.covers || [];
   if (cat >= CATS.length) cat = -1;
   art = d.art.map(a => ({ ...a, k: (a.t + " " + a.a + " " + CATS[a.c]).toLowerCase() }));
   const ids = new Set(art.map(a => a.id));
   picks = new Set([...picks].filter(id => ids.has(id)));
-  chips();
+  tiles();
   if (open) { render(); const i = view.findIndex(a => a.id === open); if (i < 0) $("lb").classList.remove("open"); else { cur = i; showLb(); } }
 }
 loadCatalog().then(async () => {

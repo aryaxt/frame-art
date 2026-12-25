@@ -77,6 +77,16 @@ def live_catalog():
         return {"version": 0}   # first publish
 
 
+def covers(art):
+    """The picture on each category's tile: gallery/covers.json, or the category's first work."""
+    chosen = json.loads((ROOT / "gallery" / "covers.json").read_text())
+    out = []
+    for i, name in enumerate(json.loads((ROOT / "gallery" / "categories.json").read_text())):
+        ids = [a["id"] for a in art if a["c"] == i]
+        out.append(chosen[name] if chosen.get(name) in ids else (ids[0] if ids else None))
+    return out
+
+
 def build_catalog(art):
     """The catalog for gallery/art.json; `version` goes up only when the list or categories changed."""
     zips = json.loads((ROOT / "gallery" / "zips.meta.json").read_text())
@@ -86,6 +96,7 @@ def build_catalog(art):
         "base": CATALOG_BASE,
         "paths": {"image": "images/{id}.jpg", "thumb": "thumbs/{id}.jpg", "previews": "previews/{p}.zip", "view": "previews/{id}.jpg"},
         "categories": json.loads((ROOT / "gallery" / "categories.json").read_text()),
+        "covers": covers(art),
         "zips": [z | {"url": ZIP_BASE + z["n"]} for z in zips],
         "art": entries,
     }

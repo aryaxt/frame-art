@@ -89,27 +89,6 @@ extension ButtonStyle where Self == CapsuleButtonStyle {
     static var darkCapsule: CapsuleButtonStyle { CapsuleButtonStyle(kind: .onDark) }
 }
 
-/// A filter chip (All, a category, Selected, On my TV).
-struct Chip: View {
-    let title: String
-    let on: Bool
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            Text(title)
-                .font(Typeface.sans(14, weight: .medium))
-                .padding(.horizontal, 14)
-                .frame(minHeight: 40)
-                .foregroundStyle(on ? Palette.paper : Palette.ink)
-                .background(on ? Palette.ink : Palette.card, in: Capsule())
-                .overlay(Capsule().strokeBorder(on ? Palette.ink : Palette.line))
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(on ? .isSelected : [])
-    }
-}
-
 /// The section heading style of the gallery: small, spaced capitals.
 struct SectionLabel: View {
     let text: String

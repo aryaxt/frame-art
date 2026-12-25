@@ -55,6 +55,13 @@ class CatalogTest(unittest.TestCase):
         self.saved.write_text("{broken")
         self.assertEqual(self.open().version, 2)
 
+    def test_covers_are_optional_and_checked(self):
+        def covers(**over):
+            return catalog.parse(json.dumps(doc(3, "0001", **over)))["covers"]
+        self.assertEqual(covers(), [])
+        self.assertEqual(covers(covers="0001"), [])
+        self.assertEqual(covers(covers=[None, "0001", 7]), [None, "0001", None])
+
     def test_unsafe_entries_are_dropped(self):
         d = doc(3, "0001", "../x", "12")
         d["art"] += [dict(d["art"][0], id="0005", c=7), dict(d["art"][0], id="0006", f="B/../../x.jpg"),

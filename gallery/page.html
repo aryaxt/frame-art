@@ -32,8 +32,22 @@ button{cursor:pointer}
 .tools{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .tools .in{max-width:1240px;margin:0 auto;padding:12px 24px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 #q{flex:1 1 220px;max-width:340px;font-size:16px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:10px 16px;min-height:44px}
-.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;min-height:40px;font-size:14px;white-space:nowrap}
-.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.types{max-width:1240px;margin:0 auto;padding:26px 24px 18px}
+.types h2{margin:0 0 14px;font:500 28px/1.1 "Cormorant Garamond",Georgia,serif}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:16px 12px}
+.tile{border:0;background:none;padding:0;text-align:left;display:flex;flex-direction:column;gap:9px;font-size:14px;line-height:1.25;font-weight:500;max-width:220px}
+.tile .pic{display:grid;width:100%;aspect-ratio:3/2;border-radius:4px;overflow:hidden;background:var(--wall);box-shadow:0 6px 14px -8px #0009}
+.tile .pic img{width:100%;height:100%;min-height:0;object-fit:cover;display:block}
+.tile .four{grid-template:repeat(2,minmax(0,1fr))/repeat(2,minmax(0,1fr));gap:2px}
+.tile .ico{place-items:center;border:1px solid var(--line);background:var(--card);color:var(--gold)}
+.tile small{font-size:inherit;font-weight:400;color:var(--mute)}
+.tile:hover .pic{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--line)}
+.tile[aria-pressed=true]{font-weight:600}
+.tile[aria-pressed=true] .pic{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--gold)}
+#typeBtn{flex:none;display:inline-flex;align-items:center;gap:9px;min-height:44px;border:0;border-radius:999px;background:var(--ink);color:var(--bg);padding:0 14px 0 16px;font-weight:600;font-size:15px;white-space:nowrap}
+#typeBtn svg:last-child{transition:transform .15s}#typeBtn[aria-expanded=true] svg:last-child{transform:rotate(180deg)}
+#typePanel{position:absolute;left:0;right:0;top:100%;max-height:calc(100vh - 80px);overflow-y:auto;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 24px 40px -20px #0009}
+#typePanel .tiles{max-width:1240px;margin:0 auto;padding:20px 24px 24px}
 #cnt{margin-left:auto;color:var(--mute);font-size:14px}
 .visits{max-width:1240px;margin:32px auto 0;padding:0 24px;color:var(--mute);font-size:13px}.visits:empty{display:none}
 main{max-width:1240px;margin:0 auto;padding:8px 24px}
@@ -193,8 +207,8 @@ section h2 .sa{font:500 13px Inter,sans-serif;background:none;border:0;color:var
 .how a{color:var(--gold)}
 @media(max-width:600px){.hero .cap{display:none}.lb .stage{padding:56px 8px 0}.lb .nav{top:34%;width:40px;height:40px;font-size:20px}#cnt{display:none}
 .hero{min-height:0}.hero .in{padding:96px 18px 22px}.hero h1{font-size:36px}.hero p{font-size:15px}.hero .stats{display:none}.cta.app2{margin-top:14px}
-.tools .in{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:10px 16px}.tools .in::-webkit-scrollbar{display:none}#q{flex:0 0 190px;min-width:0}
-.bar .in{flex-wrap:nowrap;gap:6px;padding:10px 12px}.bar .n{font-size:18px;white-space:nowrap}.tools .chip{flex-shrink:0}#copyList{display:none}.bar button,.bar a{padding:8px 12px;min-height:40px;font-size:13px;white-space:nowrap}
+.tools .in{flex-wrap:nowrap;padding:10px 16px}#q{flex:1 1 0;min-width:0}.types{padding:18px 16px 14px}.types h2{font-size:24px}.tile{font-size:13px}.tile .pic{aspect-ratio:16/9}#typePanel .tiles{padding:16px}#typeBtn{font-size:14px;max-width:58vw}#typeNow{overflow:hidden;text-overflow:ellipsis}
+.bar .in{flex-wrap:nowrap;gap:6px;padding:10px 12px}.bar .n{font-size:18px;white-space:nowrap}#copyList{display:none}.bar button,.bar a{padding:8px 12px;min-height:40px;font-size:13px;white-space:nowrap}
 .ga.phone .flow,.ga.phone #gaWarn{display:none}.ga.phone #gaDl{background:#d9b86c;color:#141210;border-radius:999px;padding:12px 16px;text-align:center}.ga.phone #gaDl b{color:#141210}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -207,12 +221,14 @@ section h2 .sa{font:500 13px Inter,sans-serif;background:none;border:0;color:var
 <div class="stats"><div><b id="sTotal">–</b><span>works</span></div><div><b id="sArt">–</b><span>artists</span></div><div><b>4K</b><span>16:9, no mat</span></div></div>
 </div><div class="cap" id="heroCap"></div></header>
 
+<nav class="types" id="types" aria-labelledby="typesT"><h2 id="typesT">Browse by type</h2><div class="tiles"></div></nav>
+
 <div class="tools"><div class="in">
+<button id="typeBtn" aria-expanded="false" aria-controls="typePanel"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg><span id="typeNow">All</span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
 <input id="q" type="search" placeholder="Search artist or title" aria-label="Search artist or title">
-<div id="chips" style="display:contents"></div>
-<button class="chip" id="mine" aria-pressed="false">★ My picks</button>
 <span id="cnt"></span>
-</div></div>
+</div><div id="typePanel" hidden><div class="tiles"></div></div>
+</div>
 
 <main id="main"><p class="empty">Loading the collection…</p></main>
 
@@ -290,7 +306,7 @@ section h2 .sa{font:500 13px Inter,sans-serif;background:none;border:0;color:var
 const DRIVE = "https://github.com/aryaxt/frame-art/releases/tag/images-v1";
 // Everything comes from the online catalog, so new art needs no new version of this page.
 const CATALOG = "__CATALOG__";
-let ZIPS = [], CATS = [], base = "", paths = {};
+let ZIPS = [], CATS = [], COVERS = [], base = "", paths = {};
 const remote = (kind, id) => base + encodeURIComponent(paths[kind].replace("{id}", id)) + "?alt=media";
 const ZIPURL = n => `https://github.com/aryaxt/frame-art/releases/download/images-v1/${n}`;
 // Works that aren't in a download zip yet aren't on GitHub either: those come from the catalog's own storage.
@@ -337,7 +353,55 @@ const closeDl = () => { $("dl").classList.remove("open"); document.body.style.ov
 $("driveBtn").onclick = openDl; $("dlDone").onclick = closeDl;
 $("dl").addEventListener("click", e => { if (e.target.id === "dl") closeDl(); const a = e.target.closest(".dll a"); if (a) a.classList.add("done"); });
 addEventListener("keydown", e => { if (e.key === "Escape" && $("dl").classList.contains("open")) closeDl(); });
-const chips = () => $("chips").innerHTML = ['<button class="chip on" data-c="-1">All</button>', ...CATS.map((c, i) => `<button class="chip" data-c="${i}">${esc(c)}</button>`)].join("");
+// Type tiles: one per category in the catalog, so a new category shows up by itself. Its picture is the
+// catalog's cover for it, or its first work.
+const ICONS = { star: "<svg aria-hidden=\"true\" width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9l-5.2 2.8 1-5.9L3.5 9.7l5.9-.8z\"/></svg>" };
+const typeKey = () => mine ? "mine" : cat < 0 ? "all" : String(cat);
+const tile = (key, name, n, pic) => `<button class="tile" data-type="${key}">${pic}<span>${esc(name)} <small data-n="${key}">${n}</small></span></button>`;
+const thumb = id => `<img src="${esc(remote("thumb", id))}" alt="">`;
+function tiles() {
+  const types = CATS.map((name, i) => {
+    const items = art.filter(a => a.c === i);
+    return { name, i, n: items.length, cover: (items.find(a => a.id === COVERS[i]) || items[0])?.id };
+  }).filter(t => t.n);
+  const html = [
+    tile("all", "All", art.length, `<span class="pic four">${types.slice(0, 4).map(t => thumb(t.cover)).join("")}</span>`),
+    ...types.map(t => tile(t.i, t.name, t.n, `<span class="pic">${thumb(t.cover)}</span>`)),
+    tile("mine", "My picks", "", '<span class="pic ico">' + ICONS.star + "</span>"),
+  ].join("");
+  document.querySelectorAll(".tiles").forEach(el => el.innerHTML = html);
+  paintTypes();
+}
+function paintTypes() {
+  const key = typeKey();
+  document.querySelectorAll(".tile").forEach(el => el.setAttribute("aria-pressed", el.dataset.type === key));
+  $("typeNow").textContent = key === "all" ? "All" : key === "mine" ? "My picks" : CATS[cat];
+  typeCounts();
+}
+function typeCounts() {
+  document.querySelectorAll('[data-n="mine"]').forEach(el => el.textContent = picks.size || "");
+}
+function setType(key) {
+  mine = key === "mine";
+  cat = /^\d+$/.test(key) ? +key : -1;
+  paintTypes(); render();
+}
+function openTypes(on) { $("typePanel").hidden = !on; $("typeBtn").setAttribute("aria-expanded", on); }
+$("typeBtn").onclick = () => openTypes($("typePanel").hidden);
+addEventListener("click", e => {
+  const t = e.target.closest(".tile");
+  if (t) {
+    const fromPanel = !!t.closest("#typePanel");
+    setType(t.dataset.type);
+    if (fromPanel) {
+      openTypes(false); $("typeBtn").focus({ preventScroll: true });
+      // Start at the top of the new list, not halfway down it.
+      const top = $("main").offsetTop - document.querySelector(".tools").offsetHeight;
+      if (scrollY > top) scrollTo(0, top);
+    }
+  } else if (!e.target.closest(".tools")) openTypes(false);
+});
+addEventListener("keydown", e => { if (e.key === "Escape" && !$("typePanel").hidden) { openTypes(false); $("typeBtn").focus(); } });
 
 const img = (id, kind = "thumb") => Promise.resolve(remote(paths[kind] ? kind : "thumb", id));
 const io = new IntersectionObserver(es => es.forEach(e => {
@@ -368,7 +432,7 @@ function render() {
   $("cnt").textContent = `${view.length} shown`;
   counts();
 }
-function counts() { $("nSel").textContent = `${picks.size} picked`; }
+function counts() { $("nSel").textContent = `${picks.size} picked`; typeCounts(); }
 function setPick(f, on) {
   on ? picks.add(f) : picks.delete(f); save(); counts();
   const el = document.querySelector(`.c[data-f="${CSS.escape(f)}"]`);
@@ -384,19 +448,8 @@ $("main").addEventListener("click", e => {
     view.filter(a => a.c === ci).forEach(a => on ? picks.add(a.f) : picks.delete(a.f)); save(); render();
   }
 });
-$("chips").addEventListener("click", e => {
-  const b = e.target.closest(".chip"); if (!b) return;
-  if (b.dataset.c === "-1") return showAll();
-  cat = +b.dataset.c; document.querySelectorAll("#chips .chip").forEach(x => x.classList.toggle("on", x === b)); render();
-});
-function showAll() {
-  mine = false; cat = -1; $("q").value = "";
-  $("mine").classList.remove("on"); $("mine").setAttribute("aria-pressed", false);
-  document.querySelectorAll("#chips .chip").forEach(x => x.classList.toggle("on", x.dataset.c === "-1"));
-  render();
-}
+function showAll() { $("q").value = ""; setType("all"); }
 $("main").addEventListener("click", e => { if (e.target.closest(".showall")) showAll(); });
-$("mine").addEventListener("click", () => { mine = !mine; $("mine").classList.toggle("on", mine); $("mine").setAttribute("aria-pressed", mine); render(); });
 $("q").addEventListener("input", render);
 $("clearAll").addEventListener("click", () => { if (!picks.size) return; picks.clear(); save(); render(); toast("Picks cleared"); });
 
@@ -505,17 +558,17 @@ $("copyPrompt").onclick = () => { location.hash = "#app"; }; $("copyPrompt2").on
 const route = () => { const on = location.hash === "#how"; $("guide").classList.toggle("open", on); document.body.style.overflow = on ? "hidden" : ""; if (on) $("guide").scrollTop = 0; };
 addEventListener("hashchange", route); route();
 const leave = () => { history.replaceState(null, "", location.pathname + location.search); route(); };
-$("gX").onclick = leave; $("gGo").onclick = () => { leave(); document.querySelector(".tools").scrollIntoView(); };
+$("gX").onclick = leave; $("gGo").onclick = () => { leave(); $("types").scrollIntoView(); };
 addEventListener("keydown", e => { if (e.key === "Escape" && location.hash === "#how") leave(); });
 
 addEventListener("claude:export", e => e.detail.setRows("#main", art.map(a => ({ Title: a.t, Artist: a.a, Category: CATS[a.c], File: a.f, Picked: picks.has(a.f) ? "yes" : "" }))));
 
 const load = u => fetch(u, { cache: "no-cache" }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
 load(CATALOG).then(c => {
-  CATS = c.categories; ZIPS = c.zips; base = c.base; paths = c.paths;
+  CATS = c.categories; COVERS = c.covers || []; ZIPS = c.zips; base = c.base; paths = c.paths;
   const d = c.art;
-  chips();
   art = d.map(a => ({ ...a, k: (a.t + " " + a.a + " " + CATS[a.c]).toLowerCase() }));
+  tiles();
   $("sTotal").textContent = art.length;
   $("sArt").textContent = new Set(art.filter(a => CATS[a.c] !== "AI Generated").map(a => a.a)).size;
   const h = HERO.map(t => art.find(a => a.t === t)).find(Boolean) || art[0];

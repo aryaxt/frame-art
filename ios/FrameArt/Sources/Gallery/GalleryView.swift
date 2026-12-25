@@ -12,6 +12,7 @@ struct GalleryView: View {
     @State private var query = ""
     @State private var filter: Filter = .all
     @State private var viewer: ViewerContext?
+    @State private var choosingType = false
     @Namespace private var zoom
 
     private var visible: [Painting] {
@@ -40,33 +41,25 @@ struct GalleryView: View {
     }
 
     var body: some View {
-        ScrollView {
-            LazyVStack(alignment: .leading, spacing: 0, pinnedViews: []) {
-                Hero(painting: heroPainting)
-                chips
-                    .padding(.vertical, 12)
-                if let err = catalog.lastError, catalog.paintings.isEmpty {
-                    Text(err).font(Typeface.sans(15)).foregroundStyle(Palette.mute).padding(24)
-                }
-                ForEach(sections, id: \.title) { section in
-                    SectionLabel(text: section.title, detail: "\(section.items.count)")
+        ScrollViewReader { scroll in
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 0, pinnedViews: [.sectionHeaders]) {
+                    Hero(painting: heroPainting)
+                    TypeTiles(filter: filter) { filter = $0 }
                         .padding(.horizontal, 20)
-                        .padding(.top, 22)
-                        .padding(.bottom, 12)
-                    LazyVGrid(columns: columns, alignment: .leading, spacing: 26) {
-                        ForEach(section.items) { p in
-                            PaintingCard(painting: p, namespace: zoom) {
-                                viewer = ViewerContext(list: section.items, start: p.id)
-                            }
-                        }
-                    }
-                    .padding(.horizontal, 20)
+                        .padding(.top, 18)
+                        .padding(.bottom, 8)
+                    Color.clear.frame(height: 0).id(Self.resultsID)
+                    Section { results } header: { currentType }
                 }
-                if visible.isEmpty, !catalog.paintings.isEmpty {
-                    ContentUnavailableView(emptyTitle, systemImage: "photo.artframe", description: Text(emptyDetail))
-                        .padding(.top, 40)
+            }
+            .sheet(isPresented: $choosingType) {
+                TypeSheet(filter: filter) {
+                    filter = $0
+                    choosingType = false
+                    // Start at the top of the new list, not halfway down it.
+                    scroll.scrollTo(Self.resultsID, anchor: .top)
                 }
-                Color.clear.frame(height: selection.count > 0 || tv.progress.running ? 110 : 30)
             }
         }
         .background(Palette.paper)
@@ -91,20 +84,57 @@ struct GalleryView: View {
         [GridItem(.adaptive(minimum: hSize == .compact ? 300 : 260), spacing: 22, alignment: .top)]
     }
 
-    private var chips: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
-                Chip(title: "All", on: filter == .all) { filter = .all }
-                if !catalog.newIDs.isEmpty { Chip(title: "New", on: filter == .new) { filter = .new } }
-                ForEach(Array(catalog.categories.enumerated()), id: \.offset) { i, name in
-                    Chip(title: name, on: filter == .category(i)) { filter = .category(i) }
+    private static let resultsID = "results"
+
+    @ViewBuilder private var results: some View {
+        if let err = catalog.lastError, catalog.paintings.isEmpty {
+            Text(err).font(Typeface.sans(15)).foregroundStyle(Palette.mute).padding(24)
+        }
+        ForEach(sections, id: \.title) { section in
+            SectionLabel(text: section.title, detail: "\(section.items.count)")
+                .padding(.horizontal, 20)
+                .padding(.top, 22)
+                .padding(.bottom, 12)
+            LazyVGrid(columns: columns, alignment: .leading, spacing: 26) {
+                ForEach(section.items) { p in
+                    PaintingCard(painting: p, namespace: zoom) {
+                        viewer = ViewerContext(list: section.items, start: p.id)
+                    }
                 }
-                Chip(title: "★ Selected\(selection.count > 0 ? " \(selection.count)" : "")", on: filter == .selected) { filter = .selected }
-                if tv.isConnected { Chip(title: "On my TV", on: filter == .onTV) { filter = .onTV } }
             }
             .padding(.horizontal, 20)
         }
-        .scrollClipDisabled()
+        if visible.isEmpty, !catalog.paintings.isEmpty {
+            ContentUnavailableView(emptyTitle, systemImage: "photo.artframe", description: Text(emptyDetail))
+                .padding(.top, 40)
+        }
+        Color.clear.frame(height: selection.count > 0 || tv.progress.running ? 110 : 30)
+    }
+
+    /// Stays at the top while scrolling: says which type is showing and opens the tiles to switch.
+    private var currentType: some View {
+        HStack {
+            Button { choosingType = true } label: {
+                HStack(spacing: 9) {
+                    Image(systemName: "square.grid.2x2")
+                    Text(filter == .all ? "All" : title(for: filter)).lineLimit(1)
+                    Image(systemName: "chevron.down").font(.system(size: 12, weight: .semibold))
+                }
+                .font(Typeface.sans(15, weight: .semibold))
+                .padding(.horizontal, 16)
+                .frame(minHeight: 44)
+                .foregroundStyle(Palette.paper)
+                .background(Palette.ink, in: Capsule())
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint("Choose a type of art")
+            Spacer()
+            Text("\(visible.count) shown").font(Typeface.sans(14)).foregroundStyle(Palette.mute)
+        }
+        .padding(.horizontal, 20)
+        .padding(.vertical, 10)
+        .background(Palette.paper)
+        .overlay(alignment: .bottom) { Palette.line.frame(height: 1) }
     }
 
     private func title(for f: Filter) -> String {

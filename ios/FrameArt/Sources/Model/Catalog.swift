@@ -19,6 +19,7 @@ struct CatalogFile: Codable, Sendable {
     var base: String
     var paths: Paths
     var categories: [String]
+    var covers: [String?]?   // the picture on each category's tile
     var art: [Painting]
 
     struct Paths: Codable, Sendable { var image: String; var thumb: String }
@@ -28,6 +29,14 @@ struct CatalogFile: Codable, Sendable {
         guard let encoded = path.addingPercentEncoding(withAllowedCharacters: .alphanumerics.union(.init(charactersIn: "-._~"))) else { return nil }
         return URL(string: base + encoded + "?alt=media")
     }
+}
+
+struct ArtType: Identifiable {
+    let index: Int
+    let name: String
+    let count: Int
+    let cover: Painting
+    var id: Int { index }
 }
 
 /// Loads the collection from the internet at launch (so new paintings appear without an app update),
@@ -44,6 +53,16 @@ final class Catalog {
     private(set) var newIDs: Set<String> = []
 
     var categories: [String] { file?.categories ?? [] }
+
+    /// The categories that have works, for the type tiles. The picture is the catalog's cover, or the first work.
+    var types: [ArtType] {
+        let groups = Dictionary(grouping: paintings, by: \.c)
+        return categories.enumerated().compactMap { i, name in
+            guard let items = groups[i], let first = items.first else { return nil }
+            let id = file?.covers.flatMap { $0.indices.contains(i) ? $0[i] : nil }
+            return ArtType(index: i, name: name, count: items.count, cover: items.first { $0.id == id } ?? first)
+        }
+    }
 
     private let cacheURL = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         .appendingPathComponent("catalog.json")

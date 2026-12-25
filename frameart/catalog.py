@@ -39,7 +39,9 @@ def parse(raw):
     art = [e for e in d.get("art") or [] if _entry_ok(e, len(cats))]
     if not art:
         raise ValueError("catalog is empty")
-    return {"version": d["version"], "categories": cats, "base": base, "paths": paths,
+    covers = d.get("covers")   # one id per category; optional
+    covers = [c if isinstance(c, str) else None for c in covers] if isinstance(covers, list) else []
+    return {"version": d["version"], "categories": cats, "covers": covers, "base": base, "paths": paths,
             "art": [{k: e[k] for k in ("id", "a", "t", "c", "f")} for e in art]}
 
 

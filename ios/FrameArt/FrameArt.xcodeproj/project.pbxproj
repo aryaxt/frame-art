@@ -19,6 +19,7 @@
 		7942A137CA28BFFB48C83162 /* OFL-Inter.txt in Resources */ = {isa = PBXBuildFile; fileRef = D4FBE9C9D354AEE094FD2756 /* OFL-Inter.txt */; };
 		7EA2CBD6C0EA8B9143D92F4B /* PhotoPrep.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC596D17D18C43E0B11BEAFA /* PhotoPrep.swift */; };
 		86B03EC13898000BF416CBA0 /* PaintingCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB91FD553E5CEECF6D06E986 /* PaintingCard.swift */; };
+		7A11E5F1A7E5000000000001 /* TypeTiles.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A11E5F1A7E5000000000002 /* TypeTiles.swift */; };
 		9074BA135BD44D8DDD5813E6 /* catalog.json in Resources */ = {isa = PBXBuildFile; fileRef = 7D0C9EA21817E777C685358E /* catalog.json */; };
 		A7D21A817A4BF28312E5335D /* GalleryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96B0B01C8F81A7E4C4CCC7C8 /* GalleryView.swift */; };
 		AAEA920CE084447CCCDB612F /* Inter.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 2D35D0630508D76DEAE95FB4 /* Inter.ttf */; };
@@ -55,6 +56,7 @@
 		96B0B01C8F81A7E4C4CCC7C8 /* GalleryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GalleryView.swift; sourceTree = "<group>"; };
 		A67F86073526C5C52D5B4C69 /* YourPhotosView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YourPhotosView.swift; sourceTree = "<group>"; };
 		BB91FD553E5CEECF6D06E986 /* PaintingCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaintingCard.swift; sourceTree = "<group>"; };
+		7A11E5F1A7E5000000000002 /* TypeTiles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TypeTiles.swift; sourceTree = "<group>"; };
 		CC596D17D18C43E0B11BEAFA /* PhotoPrep.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoPrep.swift; sourceTree = "<group>"; };
 		D4FBE9C9D354AEE094FD2756 /* OFL-Inter.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "OFL-Inter.txt"; sourceTree = "<group>"; };
 		D8D65D7751B9D2F1AF2710B6 /* OFL-CormorantGaramond.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "OFL-CormorantGaramond.txt"; sourceTree = "<group>"; };
@@ -91,6 +93,7 @@
 				96B0B01C8F81A7E4C4CCC7C8 /* GalleryView.swift */,
 				7288407F12DF12A20CB82A9C /* MattePicker.swift */,
 				BB91FD553E5CEECF6D06E986 /* PaintingCard.swift */,
+				7A11E5F1A7E5000000000002 /* TypeTiles.swift */,
 				724DF071E47F3975FD1AD290 /* ViewerView.swift */,
 			);
 			path = Gallery;
@@ -311,6 +314,7 @@
 				C457E7AC7B03D0F791A44861 /* MattePicker.swift in Sources */,
 				B31AA01C54F862706D521BCC /* MyTVView.swift in Sources */,
 				86B03EC13898000BF416CBA0 /* PaintingCard.swift in Sources */,
+				7A11E5F1A7E5000000000001 /* TypeTiles.swift in Sources */,
 				7EA2CBD6C0EA8B9143D92F4B /* PhotoPrep.swift in Sources */,
 				B7DFCE9A3F3B5CF0B5A75EDB /* RootView.swift in Sources */,
 				FDA680A465034ED0BE2E755D /* TVStore.swift in Sources */,

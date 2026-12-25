@@ -25,6 +25,7 @@ Frame Art ships on several platforms: the **gallery website**, **Mac**, **Window
 | `gallery/page.html` | The gallery page template. The `__NAME__` placeholders are filled in at build time. |
 | `gallery/site.json` | The site's address and Google Analytics id (empty turns visit counting off). |
 | `gallery/categories.json` | Category names, in index order. The only place they are listed: add new ones at the end. |
+| `gallery/covers.json` | The picture on each category's filter tile, by category name. Optional: a category that isn't listed shows its first work. |
 | `gallery/upload-prompt.md` | Instructions copied by the gallery's "Use Claude Code?" option, for people who send art with an AI assistant. |
 | `gallery/art.json`, `gallery/previews/` | The gallery's painting list (it has a `z` zip index field) and 800×450 previews. |
 | `tools/build_gallery.py` | Builds the website into `firebase/site/`. |
@@ -115,7 +116,7 @@ Do all of the steps below that apply; skipping one leaves the gallery, app and d
 
 - Visitor selections ("picks") live in each visitor's own browser (localStorage), not on a server.
 - The page detects the visitor's machine (Mac Apple chip, Mac Intel, Windows, phone) to pick the right download. Phones get the "download, then SmartThings" path.
-- Keep it mobile-friendly: check at 375 px wide (one-row bottom bar, sideways-scrolling filters, swipe in the viewer).
+- Keep it mobile-friendly: check at 375 px wide (one-row bottom bar, picture tiles for the types, and the type button that stays on top, swipe in the viewer).
 
 ## Style
 
