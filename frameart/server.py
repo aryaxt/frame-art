@@ -22,7 +22,7 @@ from . import catalog as catmod
 from . import tv as tvmod
 
 log = logging.getLogger("frameart")
-VERSION = "1.4.0"
+VERSION = "1.4.1"
 # Full-size images are fetched from here by artwork id (0001.jpg ...).
 IMAGE_BASE = os.environ.get("FRAMEART_IMAGE_BASE", "https://github.com/aryaxt/frame-art/releases/download/images-v1/")
 
@@ -295,7 +295,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(404, b"not found", "text/plain")
             return self._send(200, f.read_bytes(), "image/jpeg")
         if path == "/catalog.json":
-            return self._send(200, {k: CAT.data[k] for k in ("version", "categories", "art")})
+            return self._send(200, {k: CAT.data[k] for k in ("version", "categories", "covers", "art")})
         if path.startswith("/t/"):
             body = thumb_bytes(path[3:].removesuffix(".jpg"))
             return self._send(200, body, "image/jpeg") if body else self._send(404, b"not found", "text/plain")
